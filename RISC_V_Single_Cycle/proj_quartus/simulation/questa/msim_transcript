@@ -1,0 +1,218 @@
+# Reading pref.tcl
+# //  Questa Altera Starter FPGA Edition-64
+# //  Version 2025.2 win64 May 31 2025
+# //
+# // Unpublished work. Copyright 2025 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# do RISC_V_Single_Cycle_run_msim_rtl_verilog.do
+# if {[file exists rtl_work]} {
+# 	vdel -lib rtl_work -all
+# }
+# vlib rtl_work
+# vmap work rtl_work
+# Questa Altera Starter FPGA Edition-64 vmap 2025.2 Lib Mapping Utility 2025.05 May 31 2025
+# vmap work rtl_work 
+# ** Note: (vmap-220) 'c:/altera_lite/25.1std/questa_fse/win64/../modelsim.ini' is used as the ini file.
+# Copying c:/altera_lite/25.1std/questa_fse/win64/../modelsim.ini to modelsim.ini
+# Modifying modelsim.ini
+# 
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/RISC_V_Single_Cycle.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:20 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/RISC_V_Single_Cycle.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module RISC_V_Single_Cycle
+# 
+# Top level modules:
+# 	RISC_V_Single_Cycle
+# End time: 14:15:21 on Mar 23,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Register_File.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:21 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Register_File.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Register_File
+# 
+# Top level modules:
+# 	Register_File
+# End time: 14:15:22 on Mar 23,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Register.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:22 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Register.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Register
+# 
+# Top level modules:
+# 	Register
+# End time: 14:15:22 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/PC_Register.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:23 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/PC_Register.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module PC_Register
+# 
+# Top level modules:
+# 	PC_Register
+# End time: 14:15:23 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/MUX_Register_File.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:24 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/MUX_Register_File.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module MUXRegisterFile
+# 
+# Top level modules:
+# 	MUXRegisterFile
+# End time: 14:15:24 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Multiplexer_2_to_1.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:24 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Multiplexer_2_to_1.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Multiplexer_2_to_1
+# 
+# Top level modules:
+# 	Multiplexer_2_to_1
+# End time: 14:15:25 on Mar 23,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Immediate_Unit.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:25 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Immediate_Unit.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Immediate_Unit
+# 
+# Top level modules:
+# 	Immediate_Unit
+# End time: 14:15:25 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Decoder_Register_File.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:26 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Decoder_Register_File.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Decoder_Register_File
+# 
+# Top level modules:
+# 	Decoder_Register_File
+# End time: 14:15:26 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Control.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:27 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Control.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Control
+# 
+# Top level modules:
+# 	Control
+# End time: 14:15:27 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/ALU_Control.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:27 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/ALU_Control.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module ALU_Control
+# 
+# Top level modules:
+# 	ALU_Control
+# End time: 14:15:28 on Mar 23,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/ALU.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:28 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/ALU.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module ALU
+# 
+# Top level modules:
+# 	ALU
+# End time: 14:15:28 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Adder_32_Bits.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:29 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Adder_32_Bits.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Adder_32_Bits
+# 
+# Top level modules:
+# 	Adder_32_Bits
+# End time: 14:15:29 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/src {C:/PROJECTS/RISC_V_Single_Cycle/src/Program_Memory.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:29 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/src" C:/PROJECTS/RISC_V_Single_Cycle/src/Program_Memory.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module Program_Memory
+# 
+# Top level modules:
+# 	Program_Memory
+# End time: 14:15:30 on Mar 23,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# 
+# vlog  -work work +incdir+C:/PROJECTS/RISC_V_Single_Cycle/proj_quartus/../src {C:/PROJECTS/RISC_V_Single_Cycle/proj_quartus/../src/RISC_V_Single_Cycle_TB.v}
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 14:15:30 on Mar 23,2026
+# vlog -reportprogress 300 -work work "+incdir+C:/PROJECTS/RISC_V_Single_Cycle/proj_quartus/../src" C:/PROJECTS/RISC_V_Single_Cycle/proj_quartus/../src/RISC_V_Single_Cycle_TB.v 
+# ** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+# -- Compiling module RISC_V_Single_Cycle_TB
+# 
+# Top level modules:
+# 	RISC_V_Single_Cycle_TB
+# End time: 14:15:30 on Mar 23,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# 
+# vsim -t 1ps -L altera_ver -L lpm_ver -L sgate_ver -L altera_mf_ver -L altera_lnsim_ver -L fiftyfivenm_ver -L rtl_work -L work -voptargs="+acc"  RISC_V_Single_Cycle
+# ** Note: (vsim-220) 'modelsim.ini' is used as the ini file.
+# vsim -t 1ps -L altera_ver -L lpm_ver -L sgate_ver -L altera_mf_ver -L altera_lnsim_ver -L fiftyfivenm_ver -L rtl_work -L work -voptargs=""+acc"" RISC_V_Single_Cycle 
+# Start time: 14:15:31 on Mar 23,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: (vopt-10908) Some optimizations are turned off because the +acc switch is in effect.
+# ** Note: (vopt-220) 'modelsim.ini' is used as the ini file.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=1.
+# Loading work.RISC_V_Single_Cycle(fast)
+# Loading work.Control(fast)
+# Loading work.PC_Register(fast)
+# Loading work.Program_Memory(fast)
+# Loading work.Adder_32_Bits(fast)
+# Loading work.Register_File(fast)
+# Loading work.Decoder_Register_File(fast)
+# Loading work.Register(fast)
+# Loading work.MUXRegisterFile(fast)
+# Loading work.Immediate_Unit(fast)
+# Loading work.Multiplexer_2_to_1(fast)
+# Loading work.ALU(fast)
+# Loading work.ALU_Control(fast)
+# 
+# add wave *
+# view structure
+# .main_pane.structure.interior.cs.body.struct
+# view signals
+# .main_pane.objects.interior.cs.body.tree
+# run -all
+# BKMARK_ERROR: Unknown client: .main_pane.source
+add wave -position insertpoint  \
+sim:/RISC_V_Single_Cycle/clk
+add wave -position insertpoint  \
+sim:/RISC_V_Single_Cycle/reset
+# End time: 16:59:16 on Mar 23,2026, Elapsed time: 2:43:45
+# Errors: 0, Warnings: 1
