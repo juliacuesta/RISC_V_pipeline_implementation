@@ -25,6 +25,8 @@ always@(op_i or Instruction_bus_i) begin
 
 	if(op_i == 7'h13)
 		Immediate_o = {{20{Instruction_bus_i[31]}},Instruction_bus_i[31:20]};// I format
+	else if (op_i == 7'h63)
+		Immediate_o = {{20{Instruction_bus_i[31]}},Instruction_bus_i[31],Instruction_bus_i[7],Instruction_bus_i[30:25],Instruction_bus_i[11:8]};// B format
 	else
 		Immediate_o = 0;// U format
 end

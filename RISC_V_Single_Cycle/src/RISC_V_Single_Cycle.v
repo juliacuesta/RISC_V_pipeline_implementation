@@ -44,13 +44,15 @@ wire reg_write_w;
 wire mem_to_reg_w;
 wire mem_write_w;
 wire mem_read_w;
-wire branch_w;
 wire [2:0] alu_op_w;
 
 /** Program Counter**/
-wire [31:0] pc_plus_4_w;
+wire [31:0] pc_next_w;
 wire [31:0] pc_w;
 
+/**Program Counter Options**/
+wire [31:0] pc_plus_imm_w;
+wire [31:0] pc_plus_4_w;
 
 /**Register File**/
 wire [31:0] read_data_1_w;
@@ -59,8 +61,12 @@ wire [31:0] read_data_2_w;
 /**Inmmediate Unit**/
 wire [31:0] inmmediate_data_w;
 
+/**Shift Inmmediate Unit**/
+wire [31:0] shift_value_w;
+
 /**ALU**/
 wire zero_w;
+wire branch_w;
 wire [31:0] alu_result_w;
 
 /**Multiplexer MUX_DATA_OR_IMM_FOR_ALU**/
@@ -73,6 +79,7 @@ wire [3:0] alu_operation_w;
 wire [31:0] instruction_bus_w;
 
 
+//***********Modulos de inicio**************************************/ 
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
@@ -89,15 +96,15 @@ CONTROL_UNIT
 	.Reg_Write_o(reg_write_w),
 	.Mem_to_Reg_o(mem_to_reg_w),
 	.Mem_Read_o(mem_read_w),
-	.Mem_Write_o(mem_write_w),
-	.Branch_o(branch_w)
+	.Mem_Write_o(mem_write_w)
 );
+
 PC_Register
 PROGRAM_COUNTER
 (
 	.clk(clk),
 	.reset(reset),
-	.Next_PC(pc_plus_4_w),
+	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
 );
 
@@ -112,6 +119,12 @@ PROGRAM_MEMORY
 	.Instruction_o(instruction_bus_w)
 );
 
+//********Modulos de salto en Program Counter***********************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
 
 Adder_32_Bits
 PC_PLUS_4
@@ -123,6 +136,42 @@ PC_PLUS_4
 );
 
 
+Shift_left_1
+#(
+	.N(32)
+)
+SHIFT_INMMEDIATE_UNIT
+(
+	.Imm_i(inmmediate_data_w),
+	.Alu_Op_i(alu_op_w),
+	.shift_value_o(shift_value_w)
+);
+
+Adder_32_Bits
+PC_PLUS_IMM
+(
+	.Data0(pc_w),
+	.Data1(shift_value_w),
+	
+	.Result(pc_plus_imm_w)
+);
+
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+MUX_PC4_OR_PCIMM_FOR_NEXTPC
+(
+	.Selector_i(branch_w),
+	.Mux_Data_0_i(pc_plus_4_w),
+	.Mux_Data_1_i(pc_plus_imm_w),
+	
+	.Mux_Output_o(pc_next_w)
+
+);
+
+
+//***********Modulos de Operaciones*********************************/
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
@@ -188,6 +237,7 @@ ALU_UNIT(
 	.A_i(read_data_1_w),
 	.B_i(read_data_2_or_imm_w),
 	.Zero_o(zero_w),
+	.Branch_o(branch_w),
 	.ALU_Result_o(alu_result_w)
 );
 

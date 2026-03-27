@@ -15,8 +15,6 @@ module Control
 (
 	input [6:0]OP_i,
 	
-	
-	output Branch_o,
 	output Mem_Read_o,
 	output Mem_to_Reg_o,
 	output Mem_Write_o,
@@ -27,19 +25,19 @@ module Control
 
 localparam R_Type				= 7'h33;
 localparam I_Type_LOGIC		= 7'h13;
+localparam B_Type			   = 7'h63;
 
-reg [8:0] control_values;
+reg [7:0] control_values;
 
 always@(OP_i) begin
-	case(OP_i)//                          876_54_3_210
-		R_Type:				control_values = 9'b001_00_0_000;
-		I_Type_LOGIC:		control_values = 9'b001_00_1_001;
+	case(OP_i)//                             76_54_3_210     
+		R_Type:				control_values = 8'b01_00_0_000; //	R opcode 000
+		I_Type_LOGIC:		control_values = 8'b01_00_1_001; //	I opcode 001
+		B_Type:			   control_values = 8'bx0_00_0_100; //	B opcode 100
 		default:
-			control_values= 9'b000_00_000;
+			control_values= 8'b000_00_000;
 		endcase
 end	
-
-assign Branch_o = control_values[8];
 
 assign Mem_to_Reg_o = control_values[7];
 

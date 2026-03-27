@@ -20,20 +20,26 @@ module ALU
 	input signed [31:0] A_i,
 	input signed [31:0] B_i,
 	output reg Zero_o,
+	output reg Branch_o,
 	output reg [31:0] ALU_Result_o
 );
 
 localparam ADD		= 4'b0000;
+localparam BNE    = 4'b1001;
    
-   always @ (A_i or B_i or ALU_Operation_i)
+   always @ (A_i or B_i or ALU_Operation_i) 	
      begin
-		case (ALU_Operation_i)
-		
-		ADD:
-			ALU_Result_o = A_i + B_i;
-	
+		case (ALU_Operation_i)						// Operaciones Aritmeticas
+		ADD: ALU_Result_o = A_i + B_i; 
 		default:
 			ALU_Result_o = 0;
+		endcase // case(control)
+		
+
+		case (ALU_Operation_i)						// Operaciones Logicas
+		BNE: Branch_o = (A_i != B_i) ? 1'b1 : 1'b0; 
+		default:
+			Branch_o = 1'b0;
 		endcase // case(control)
 		
 		Zero_o = (ALU_Result_o == 0) ? 1'b1 : 1'b0;
