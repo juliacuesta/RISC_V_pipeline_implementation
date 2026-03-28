@@ -21,11 +21,13 @@ module Shift_left_1
 );
 
 localparam B_Type = 3'b100;  // Alu Opcode para instrucciones Tipo B
+localparam U_Type = 3'b111;  // Alu Opcode para instrucciones Tipo U
 
 always@(Alu_Op_i or Imm_i) begin
 	casex(Alu_Op_i)
 	
 		B_Type:  	shift_value_o = Imm_i << 1; // Desplazamiento de 1 bit en Tipo B
+		U_Type:  	shift_value_o = Imm_i << 12; // Desplazamiento de 1 bit en Tipo B
 		
 		default: 	shift_value_o=Imm_i; 			// Sin Desplazamiento
 		

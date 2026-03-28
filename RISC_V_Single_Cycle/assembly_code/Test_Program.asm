@@ -1,5 +1,6 @@
 .text
 MAIN:
+	auipc s0, 0xFC10
 	addi t1,zero,3
 	addi t2,zero,7
 	addi t3,zero,1

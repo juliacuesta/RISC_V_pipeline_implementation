@@ -18,7 +18,8 @@ module Control
 	output Mem_Read_o,
 	output Mem_to_Reg_o,
 	output Mem_Write_o,
-	output ALU_Src_o,
+	output ALU_Src1_o,
+	output ALU_Src2_o,
 	output Reg_Write_o,
 	output [2:0]ALU_Op_o
 );
@@ -26,28 +27,32 @@ module Control
 localparam R_Type				= 7'h33;
 localparam I_Type_LOGIC		= 7'h13;
 localparam B_Type			   = 7'h63;
+localparam U_Type 			= 7'b0x1_0111; // Instruccciones tipo u se clasifican en 2 Opcodes 
 
-reg [7:0] control_values;
+reg [8:0] control_values;
 
 always@(OP_i) begin
-	case(OP_i)//                             76_54_3_210     
-		R_Type:				control_values = 8'b01_00_0_000; //	R opcode 000
-		I_Type_LOGIC:		control_values = 8'b01_00_1_001; //	I opcode 001
-		B_Type:			   control_values = 8'bx0_00_0_100; //	B opcode 100
+	casex(OP_i)//                             76_54_3_210     
+		R_Type:				control_values = 9'b01_00_00_000; //	R opcode 000
+		I_Type_LOGIC:		control_values = 9'b01_00_01_001; //	I opcode 001
+		B_Type:			   control_values = 9'bx0_00_00_100; //	B opcode 100
+		U_Type:				control_values = 9'b01_00_11_111; //   U opcode 111
 		default:
-			control_values= 8'b000_00_000;
+			control_values= 9'b000_00_000;
 		endcase
 end	
 
-assign Mem_to_Reg_o = control_values[7];
+assign Mem_to_Reg_o = control_values[8];
 
-assign Reg_Write_o = control_values[6];
+assign Reg_Write_o = control_values[7];
 
-assign Mem_Read_o = control_values[5];
+assign Mem_Read_o = control_values[6];
 
-assign Mem_Write_o = control_values[4];
+assign Mem_Write_o = control_values[5];
 
-assign ALU_Src_o = control_values[3];
+assign ALU_Src1_o = control_values[4];
+
+assign ALU_Src2_o = control_values[3];
 
 assign ALU_Op_o = control_values[2:0];	
 

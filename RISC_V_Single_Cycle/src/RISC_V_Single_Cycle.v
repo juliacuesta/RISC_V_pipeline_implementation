@@ -39,7 +39,8 @@ module RISC_V_Single_Cycle
 /* Signals to connect modules*/
 
 /**Control**/
-wire alu_src_w;
+wire alu_src1_w;
+wire alu_src2_w;
 wire reg_write_w;
 wire mem_to_reg_w;
 wire mem_write_w;
@@ -72,6 +73,9 @@ wire [31:0] alu_result_w;
 /**Multiplexer MUX_DATA_OR_IMM_FOR_ALU**/
 wire [31:0] read_data_2_or_imm_w;
 
+/**Multiplexer MUX_DATA_OR_PC_FOR_ALU**/
+wire [31:0] read_data_1_or_pc_w;
+
 /**ALU Control**/
 wire [3:0] alu_operation_w;
 
@@ -92,7 +96,8 @@ CONTROL_UNIT
 	.OP_i(instruction_bus_w[6:0]),
 	/** outputus**/
 	.ALU_Op_o(alu_op_w),
-	.ALU_Src_o(alu_src_w),
+	.ALU_Src1_o(alu_src1_w),
+	.ALU_Src2_o(alu_src2_w),
 	.Reg_Write_o(reg_write_w),
 	.Mem_to_Reg_o(mem_to_reg_w),
 	.Mem_Read_o(mem_read_w),
@@ -135,7 +140,8 @@ PC_PLUS_4
 	.Result(pc_plus_4_w)
 );
 
-
+ 
+// Desplazamiento de Imm 
 Shift_left_1
 #(
 	.N(32)
@@ -160,7 +166,7 @@ Multiplexer_2_to_1
 #(
 	.NBits(32)
 )
-MUX_PC4_OR_PCIMM_FOR_NEXTPC
+MUX_PC4_OR_IMM_FOR_NEXTPC
 (
 	.Selector_i(branch_w),
 	.Mux_Data_0_i(pc_plus_4_w),
@@ -204,7 +210,7 @@ IMM_UNIT
    .Immediate_o(inmmediate_data_w)
 );
 
-
+// Selector de Rs2 o Imm (desplazado)
 
 Multiplexer_2_to_1
 #(
@@ -212,11 +218,26 @@ Multiplexer_2_to_1
 )
 MUX_DATA_OR_IMM_FOR_ALU
 (
-	.Selector_i(alu_src_w),
+	.Selector_i(alu_src2_w),
 	.Mux_Data_0_i(read_data_2_w),
-	.Mux_Data_1_i(inmmediate_data_w),
+	.Mux_Data_1_i(shift_value_w),
 	
 	.Mux_Output_o(read_data_2_or_imm_w)
+
+);
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+
+//Selector de Rs1 o PC
+MUX_DATA_OR_PC_FOR_ALU
+(
+	.Selector_i(alu_src1_w),
+	.Mux_Data_0_i(read_data_1_w),
+	.Mux_Data_1_i(pc_w),
+	
+	.Mux_Output_o(read_data_1_or_pc_w)
 
 );
 
@@ -230,11 +251,13 @@ ALU_CONTROL_UNIT
 
 );
 
+
+
 ALU
 ALU_UNIT(
 
 	.ALU_Operation_i(alu_operation_w),
-	.A_i(read_data_1_w),
+	.A_i(read_data_1_or_pc_w),
 	.B_i(read_data_2_or_imm_w),
 	.Zero_o(zero_w),
 	.Branch_o(branch_w),
