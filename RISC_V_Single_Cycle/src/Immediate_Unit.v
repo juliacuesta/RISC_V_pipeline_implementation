@@ -37,5 +37,4 @@ always@(op_i or Instruction_bus_i) begin
 		Immediate_o = 0;// R format
 end
 
-
 endmodule // signExtend
