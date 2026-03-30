@@ -86,6 +86,7 @@ wire [3:0] alu_operation_w;
 wire [31:0] instruction_bus_w;
 
 /**Perifericos**/
+wire [31:0] read_data_or_alu_result_w;
 wire [31:0] read_data_mem_w;
 wire [31:0] read_data_gpio_w;
 wire [31:0] read_data_w;
@@ -115,7 +116,7 @@ CONTROL_UNIT
 PC_Register
 PROGRAM_COUNTER
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
@@ -197,7 +198,7 @@ MUX_PC4_OR_IMM_FOR_NEXTPC
 Register_File
 REGISTER_FILE_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.Reg_Write_i(reg_write_w),
 	.Write_Register_i(instruction_bus_w[11:7]),
@@ -278,8 +279,8 @@ Multiplexer_2_to_1
 MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 (
 	.Selector_i(mem_to_reg_w),
-	.Mux_Data_0_i(read_data_w),
-	.Mux_Data_1_i(alu_result_w),
+	.Mux_Data_1_i(read_data_w),
+	.Mux_Data_0_i(alu_result_w),
 	
 	.Mux_Output_o(read_data_or_alu_result_w)
 
@@ -294,13 +295,13 @@ MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 
 
 Data_Memory
-#(	.DATA_WIDTH(64),
+#(	.DATA_WIDTH(32),
 	.MEMORY_DEPTH(1024)
 )
 DATA_MEMORY
 (
-	.clk(clk_w),
-	.Mem_Write_i(mem_write_w & ~we_w),
+	.clk(clk),
+	.Mem_Write_i(mem_write_w),
 	.Mem_Read_i(mem_read_w),
 	.Write_Data_i(read_data_2_w),
 	.Address_i(alu_result_w),
@@ -311,7 +312,7 @@ DATA_MEMORY
 GPIO
 GPIO_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.gpio_port_in(gpio_port_in),  // Switches SW0-SW7
 	.data_in(read_data_2_w[7:0]),         // Dato que viene del Core
@@ -322,14 +323,13 @@ GPIO_UNIT
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
-	.data_in(read_data_2_w),		 // Escritura del gpio_port_out
-	.gpio_port_in(gpio_port_in),	 		// Lectura del gpio_port_in
+	.data_in(read_data_2_w[7:0]),		 // Escritura del gpio_port_out
 	.Address_in(alu_result_w),	 		// Lectura del Address bus 
 	.mem_write(mem_write_w),
 	.mem_read(mem_read_w),
 	
 	.we(we_w),								    // Mandar señal de write enable
-	.data_out(read_data_gpio_w[7:0]),  				// Mandar datos de escritura de gpio_port_in
+	.data_out(read_data_gpio_w[7:0]) 				// Mandar datos de escritura de gpio_port_in
 );
 
 
