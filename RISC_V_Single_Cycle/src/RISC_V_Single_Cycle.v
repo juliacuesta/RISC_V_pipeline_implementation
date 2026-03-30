@@ -8,7 +8,7 @@
 * be executed. If the size of the program changes, thus, MEMORY_DEPTH must change.
 * This processor was made for computer organization class at ITESO.
 * Version:
-*	1.0
+*	1.0																																																																																		
 * Author:
 *	Dr. José Luis Pizano Escalante
 * email:
@@ -26,10 +26,10 @@ module RISC_V_Single_Cycle
 (
 	// Inputs
 	input clk,
-	input reset
-	//output [7:0] gpio_port_out,
-	//output [7:0] gpio_port_in
-
+	input reset,
+	input [7:0] gpio_port_in,
+	output [7:0] gpio_port_out
+	
 );
 //******************************************************************/
 //******************************************************************/
@@ -38,19 +38,25 @@ module RISC_V_Single_Cycle
 //******************************************************************/
 /* Signals to connect modules*/
 
+/**Clock**/
+wire clk_w;
+
 /**Control**/
-wire alu_src_w;
+wire alu_src1_w;
+wire alu_src2_w;
 wire reg_write_w;
 wire mem_to_reg_w;
 wire mem_write_w;
 wire mem_read_w;
-wire branch_w;
 wire [2:0] alu_op_w;
 
 /** Program Counter**/
-wire [31:0] pc_plus_4_w;
+wire [31:0] pc_next_w;
 wire [31:0] pc_w;
 
+/**Program Counter Options**/
+wire [31:0] pc_plus_imm_w;
+wire [31:0] pc_plus_4_w;
 
 /**Register File**/
 wire [31:0] read_data_1_w;
@@ -59,12 +65,19 @@ wire [31:0] read_data_2_w;
 /**Inmmediate Unit**/
 wire [31:0] inmmediate_data_w;
 
+/**Shift Inmmediate Unit**/
+wire [31:0] shift_value_w;
+
 /**ALU**/
 wire zero_w;
+wire branch_w;
 wire [31:0] alu_result_w;
 
 /**Multiplexer MUX_DATA_OR_IMM_FOR_ALU**/
 wire [31:0] read_data_2_or_imm_w;
+
+/**Multiplexer MUX_DATA_OR_PC_FOR_ALU**/
+wire [31:0] read_data_1_or_pc_w;
 
 /**ALU Control**/
 wire [3:0] alu_operation_w;
@@ -72,7 +85,13 @@ wire [3:0] alu_operation_w;
 /**Instruction Bus**/	
 wire [31:0] instruction_bus_w;
 
+/**Perifericos**/
+wire [31:0] read_data_mem_w;
+wire [31:0] read_data_gpio_w;
+wire [31:0] read_data_w;
+wire we_w;
 
+//***********Modulos de inicio**************************************/ 
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
@@ -85,19 +104,20 @@ CONTROL_UNIT
 	.OP_i(instruction_bus_w[6:0]),
 	/** outputus**/
 	.ALU_Op_o(alu_op_w),
-	.ALU_Src_o(alu_src_w),
+	.ALU_Src1_o(alu_src1_w),
+	.ALU_Src2_o(alu_src2_w),
 	.Reg_Write_o(reg_write_w),
 	.Mem_to_Reg_o(mem_to_reg_w),
 	.Mem_Read_o(mem_read_w),
-	.Mem_Write_o(mem_write_w),
-	.Branch_o(branch_w)
+	.Mem_Write_o(mem_write_w)
 );
+
 PC_Register
 PROGRAM_COUNTER
 (
-	.clk(clk),
+	.clk(clk_w),
 	.reset(reset),
-	.Next_PC(pc_plus_4_w),
+	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
 );
 
@@ -112,6 +132,12 @@ PROGRAM_MEMORY
 	.Instruction_o(instruction_bus_w)
 );
 
+//********Modulos de salto en Program Counter***********************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
 
 Adder_32_Bits
 PC_PLUS_4
@@ -122,7 +148,44 @@ PC_PLUS_4
 	.Result(pc_plus_4_w)
 );
 
+ 
+// Desplazamiento de Imm 
+Shift_left_1
+#(
+	.N(32)
+)
+SHIFT_INMMEDIATE_UNIT
+(
+	.Imm_i(inmmediate_data_w),
+	.Alu_Op_i(alu_op_w),
+	.shift_value_o(shift_value_w)
+);
 
+Adder_32_Bits
+PC_PLUS_IMM
+(
+	.Data0(pc_w),
+	.Data1(shift_value_w),
+	
+	.Result(pc_plus_imm_w)
+);
+
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+MUX_PC4_OR_IMM_FOR_NEXTPC
+(
+	.Selector_i(branch_w),
+	.Mux_Data_0_i(pc_plus_4_w),
+	.Mux_Data_1_i(pc_plus_imm_w),
+	
+	.Mux_Output_o(pc_next_w)
+
+);
+
+
+//***********Modulos de Operaciones*********************************/
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
@@ -134,19 +197,17 @@ PC_PLUS_4
 Register_File
 REGISTER_FILE_UNIT
 (
-	.clk(clk),
+	.clk(clk_w),
 	.reset(reset),
 	.Reg_Write_i(reg_write_w),
 	.Write_Register_i(instruction_bus_w[11:7]),
 	.Read_Register_1_i(instruction_bus_w[19:15]),
 	.Read_Register_2_i(instruction_bus_w[24:20]),
-	.Write_Data_i(alu_result_w),
+	.Write_Data_i(read_data_or_alu_result_w),
 	.Read_Data_1_o(read_data_1_w),
 	.Read_Data_2_o(read_data_2_w)
 
 );
-
-
 
 Immediate_Unit
 IMM_UNIT
@@ -155,7 +216,7 @@ IMM_UNIT
    .Immediate_o(inmmediate_data_w)
 );
 
-
+// Selector de Rs2 o Imm (desplazado)
 
 Multiplexer_2_to_1
 #(
@@ -163,11 +224,26 @@ Multiplexer_2_to_1
 )
 MUX_DATA_OR_IMM_FOR_ALU
 (
-	.Selector_i(alu_src_w),
+	.Selector_i(alu_src2_w),
 	.Mux_Data_0_i(read_data_2_w),
-	.Mux_Data_1_i(inmmediate_data_w),
+	.Mux_Data_1_i(shift_value_w),
 	
 	.Mux_Output_o(read_data_2_or_imm_w)
+
+);
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+
+//Selector de Rs1 o PC
+MUX_DATA_OR_PC_FOR_ALU
+(
+	.Selector_i(alu_src1_w),
+	.Mux_Data_0_i(read_data_1_w),
+	.Mux_Data_1_i(pc_w),
+	
+	.Mux_Output_o(read_data_1_or_pc_w)
 
 );
 
@@ -181,19 +257,105 @@ ALU_CONTROL_UNIT
 
 );
 
+
+
 ALU
 ALU_UNIT(
 
 	.ALU_Operation_i(alu_operation_w),
-	.A_i(read_data_1_w),
+	.A_i(read_data_1_or_pc_w),
 	.B_i(read_data_2_or_imm_w),
 	.Zero_o(zero_w),
+	.Branch_o(branch_w),
 	.ALU_Result_o(alu_result_w)
 );
 
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+
+MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
+(
+	.Selector_i(mem_to_reg_w),
+	.Mux_Data_0_i(read_data_w),
+	.Mux_Data_1_i(alu_result_w),
+	
+	.Mux_Output_o(read_data_or_alu_result_w)
+
+);
+
+//***********Modulos de Perifericos*********************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
 
 
+Data_Memory
+#(	.DATA_WIDTH(64),
+	.MEMORY_DEPTH(1024)
+)
+DATA_MEMORY
+(
+	.clk(clk_w),
+	.Mem_Write_i(mem_write_w & ~we_w),
+	.Mem_Read_i(mem_read_w),
+	.Write_Data_i(read_data_2_w),
+	.Address_i(alu_result_w),
 
+	.Read_Data_o(read_data_mem_w)
+);
+
+GPIO
+GPIO_UNIT
+(
+	.clk(clk_w),
+	.reset(reset),
+	.gpio_port_in(gpio_port_in),  // Switches SW0-SW7
+	.data_in(read_data_2_w[7:0]),         // Dato que viene del Core
+	.we(we_w),                    // Write Enable: 1 = escribir en LEDs
+
+	.gpio_port_out(gpio_port_out) 
+);
+Decoder_Memory_GPIO
+DECODER_UNIT
+(
+	.data_in(read_data_2_w),		 // Escritura del gpio_port_out
+	.gpio_port_in(gpio_port_in),	 		// Lectura del gpio_port_in
+	.Address_in(alu_result_w),	 		// Lectura del Address bus 
+	.mem_write(mem_write_w),
+	.mem_read(mem_read_w),
+	
+	.we(we_w),								    // Mandar señal de write enable
+	.data_out(read_data_gpio_w[7:0]),  				// Mandar datos de escritura de gpio_port_in
+);
+
+
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+
+MUX_MEMORY_OR_GPIO
+(
+	.Selector_i(we_w),
+	.Mux_Data_1_i(read_data_gpio_w),
+	.Mux_Data_0_i(read_data_mem_w),
+	
+	.Mux_Output_o(read_data_w)
+
+);
+
+Clock_Divider
+CLOCK_DIVIDER
+(
+	.clk_i(clk),      // Reloj de 50MHz de la FPGA
+	.reset(reset),      // Reset activo en bajo
+
+	.clk_o(clk_w)  // Reloj de 1Hz
+);
 
 endmodule
 
