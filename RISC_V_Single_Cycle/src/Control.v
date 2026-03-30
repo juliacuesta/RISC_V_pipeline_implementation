@@ -26,6 +26,8 @@ module Control
 
 localparam R_Type				= 7'h33;
 localparam I_Type_LOGIC		= 7'h13;
+localparam I_Type_LOAD		= 7'h03;   // lw
+localparam S_Type			= 7'h23;   // sw
 localparam B_Type			   = 7'h63;
 localparam U_Type 			= 7'b0x1_0111; // Instruccciones tipo u se clasifican en 2 Opcodes 
 
@@ -35,6 +37,8 @@ always@(OP_i) begin
 	casex(OP_i)//                             76_54_3_210     
 		R_Type:				control_values = 9'b01_00_00_000; //	R opcode 000
 		I_Type_LOGIC:		control_values = 9'b01_00_01_001; //	I opcode 001
+		I_Type_LOAD:		control_values = 9'b11_10_01_001; //   lw op 001
+		S_Type:				control_values = 9'b00_01_01_010; //   sw op 010
 		B_Type:			   control_values = 9'bx0_00_00_100; //	B opcode 100
 		U_Type:				control_values = 9'b01_00_11_111; //   U opcode 111
 		default:
@@ -57,5 +61,3 @@ assign ALU_Src2_o = control_values[3];
 assign ALU_Op_o = control_values[2:0];	
 
 endmodule
-
-

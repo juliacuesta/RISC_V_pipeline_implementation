@@ -8,7 +8,7 @@
 * be executed. If the size of the program changes, thus, MEMORY_DEPTH must change.
 * This processor was made for computer organization class at ITESO.
 * Version:
-*	1.0
+*	1.0																																																																																		
 * Author:
 *	Dr. José Luis Pizano Escalante
 * email:
@@ -26,10 +26,10 @@ module RISC_V_Single_Cycle
 (
 	// Inputs
 	input clk,
-	input reset
-	//output [7:0] gpio_port_out,
-	//output [7:0] gpio_port_in
-
+	input reset,
+	input [7:0] gpio_port_in,
+	output [7:0] gpio_port_out
+	
 );
 //******************************************************************/
 //******************************************************************/
@@ -37,6 +37,9 @@ module RISC_V_Single_Cycle
 //******************************************************************/
 //******************************************************************/
 /* Signals to connect modules*/
+
+/**Clock**/
+wire clk_w;
 
 /**Control**/
 wire alu_src1_w;
@@ -82,6 +85,11 @@ wire [3:0] alu_operation_w;
 /**Instruction Bus**/	
 wire [31:0] instruction_bus_w;
 
+/**Perifericos**/
+wire [31:0] read_data_mem_w;
+wire [31:0] read_data_gpio_w;
+wire [31:0] read_data_w;
+wire we_w;
 
 //***********Modulos de inicio**************************************/ 
 //******************************************************************/
@@ -107,7 +115,7 @@ CONTROL_UNIT
 PC_Register
 PROGRAM_COUNTER
 (
-	.clk(clk),
+	.clk(clk_w),
 	.reset(reset),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
@@ -189,19 +197,17 @@ MUX_PC4_OR_IMM_FOR_NEXTPC
 Register_File
 REGISTER_FILE_UNIT
 (
-	.clk(clk),
+	.clk(clk_w),
 	.reset(reset),
 	.Reg_Write_i(reg_write_w),
 	.Write_Register_i(instruction_bus_w[11:7]),
 	.Read_Register_1_i(instruction_bus_w[19:15]),
 	.Read_Register_2_i(instruction_bus_w[24:20]),
-	.Write_Data_i(alu_result_w),
+	.Write_Data_i(read_data_or_alu_result_w),
 	.Read_Data_1_o(read_data_1_w),
 	.Read_Data_2_o(read_data_2_w)
 
 );
-
-
 
 Immediate_Unit
 IMM_UNIT
@@ -264,9 +270,92 @@ ALU_UNIT(
 	.ALU_Result_o(alu_result_w)
 );
 
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+
+MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
+(
+	.Selector_i(mem_to_reg_w),
+	.Mux_Data_0_i(read_data_w),
+	.Mux_Data_1_i(alu_result_w),
+	
+	.Mux_Output_o(read_data_or_alu_result_w)
+
+);
+
+//***********Modulos de Perifericos*********************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
 
 
+Data_Memory
+#(	.DATA_WIDTH(64),
+	.MEMORY_DEPTH(1024)
+)
+DATA_MEMORY
+(
+	.clk(clk_w),
+	.Mem_Write_i(mem_write_w & ~we_w),
+	.Mem_Read_i(mem_read_w),
+	.Write_Data_i(read_data_2_w),
+	.Address_i(alu_result_w),
 
+	.Read_Data_o(read_data_mem_w)
+);
+
+GPIO
+GPIO_UNIT
+(
+	.clk(clk_w),
+	.reset(reset),
+	.gpio_port_in(gpio_port_in),  // Switches SW0-SW7
+	.data_in(read_data_2_w[7:0]),         // Dato que viene del Core
+	.we(we_w),                    // Write Enable: 1 = escribir en LEDs
+
+	.gpio_port_out(gpio_port_out) 
+);
+Decoder_Memory_GPIO
+DECODER_UNIT
+(
+	.data_in(read_data_2_w),		 // Escritura del gpio_port_out
+	.gpio_port_in(gpio_port_in),	 		// Lectura del gpio_port_in
+	.Address_in(alu_result_w),	 		// Lectura del Address bus 
+	.mem_write(mem_write_w),
+	.mem_read(mem_read_w),
+	
+	.we(we_w),								    // Mandar señal de write enable
+	.data_out(read_data_gpio_w[7:0]),  				// Mandar datos de escritura de gpio_port_in
+);
+
+
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+
+MUX_MEMORY_OR_GPIO
+(
+	.Selector_i(we_w),
+	.Mux_Data_1_i(read_data_gpio_w),
+	.Mux_Data_0_i(read_data_mem_w),
+	
+	.Mux_Output_o(read_data_w)
+
+);
+
+Clock_Divider
+CLOCK_DIVIDER
+(
+	.clk_i(clk),      // Reloj de 50MHz de la FPGA
+	.reset(reset),      // Reset activo en bajo
+
+	.clk_o(clk_w)  // Reloj de 1Hz
+);
 
 endmodule
 

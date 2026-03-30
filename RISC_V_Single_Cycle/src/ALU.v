@@ -26,11 +26,13 @@ module ALU
 
 localparam ADD		= 4'b0000;
 localparam BNE    = 4'b1001;
+localparam SLLI		= 4'b0001; // slli
    
    always @ (A_i or B_i or ALU_Operation_i) 	
      begin
 		case (ALU_Operation_i)						// Operaciones Aritmeticas
 		ADD: ALU_Result_o = A_i + B_i; 
+		SLLI: 	ALU_Result_o = A_i << B_i[4:0]; 	// slli
 		default:
 			ALU_Result_o = 0;
 		endcase // case(control)
