@@ -24,7 +24,9 @@ RISC_V_Single_Cycle
 DUV
 (
 	.clk(clk_tb),
-	.reset(reset_tb)
+	.reset(reset_tb),
+	.gpio_port_in(gpio_port_in_tb),
+	.gpio_port_out(gpio_port_out_tb)
 
 );
 

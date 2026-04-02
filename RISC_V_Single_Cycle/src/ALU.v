@@ -38,7 +38,7 @@ localparam SLLI		= 4'b0001; // slli
 		endcase // case(control)
 		
 
-		case (ALU_Operation_i)						// Operaciones Logicas
+		case (ALU_Operation_i)						// Operaciones comparativas 
 		BNE: Branch_o = (A_i != B_i) ? 1'b1 : 1'b0; 
 		default:
 			Branch_o = 1'b0;

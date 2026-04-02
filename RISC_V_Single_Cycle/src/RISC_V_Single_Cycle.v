@@ -79,18 +79,28 @@ wire [31:0] read_data_2_or_imm_w;
 /**Multiplexer MUX_DATA_OR_PC_FOR_ALU**/
 wire [31:0] read_data_1_or_pc_w;
 
+/**Multiplexer MUX_DATA_OR_ALU_RESULT_FOR_REGISTER**/
+wire [31:0] read_data_or_alu_result_w;
+
+/**Multiplexer MUX_READ_MEM_OR_READ_GPIO_FOR_MEMORY**/
+wire [31:0] read_mem_or_gpio_w;
+
 /**ALU Control**/
 wire [3:0] alu_operation_w;
 
 /**Instruction Bus**/	
 wire [31:0] instruction_bus_w;
 
-/**Perifericos**/
-wire [31:0] read_data_or_alu_result_w;
-wire [31:0] read_data_mem_w;
-wire [31:0] read_data_gpio_w;
-wire [31:0] read_data_w;
+/**GPIO**/
 wire we_w;
+
+/**Decoder GPIO**/
+wire re_w;
+
+/**Data Memory**/
+wire [31:0] read_data_mem_w;
+
+
 
 //***********Modulos de inicio**************************************/ 
 //******************************************************************/
@@ -193,8 +203,6 @@ MUX_PC4_OR_IMM_FOR_NEXTPC
 //******************************************************************/
 //******************************************************************/
 
-
-
 Register_File
 REGISTER_FILE_UNIT
 (
@@ -217,8 +225,8 @@ IMM_UNIT
    .Immediate_o(inmmediate_data_w)
 );
 
-// Selector de Rs2 o Imm (desplazado)
 
+// Selector de Rs2 o Imm (desplazado)
 Multiplexer_2_to_1
 #(
 	.NBits(32)
@@ -279,7 +287,7 @@ Multiplexer_2_to_1
 MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 (
 	.Selector_i(mem_to_reg_w),
-	.Mux_Data_1_i(read_data_w),
+	.Mux_Data_1_i(read_mem_or_gpio_w),
 	.Mux_Data_0_i(alu_result_w),
 	
 	.Mux_Output_o(read_data_or_alu_result_w)
@@ -314,24 +322,23 @@ GPIO_UNIT
 (
 	.clk(clk),
 	.reset(reset),
-	.gpio_port_in(gpio_port_in),  // Switches SW0-SW7
-	.data_in(read_data_2_w[7:0]),         // Dato que viene del Core
-	.we(we_w),                    // Write Enable: 1 = escribir en LEDs
+	.gpio_port_in(gpio_port_in),  
+	.data_in(read_data_2_w[7:0]), 
+	.we(we_w),                    
 
 	.gpio_port_out(gpio_port_out) 
 );
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
-	.data_in(read_data_2_w[7:0]),		 // Escritura del gpio_port_out
-	.Address_in(alu_result_w),	 		// Lectura del Address bus 
+	.data_in(read_data_2_w[7:0]),		
+	.Address_in(alu_result_w),	 		
 	.mem_write(mem_write_w),
 	.mem_read(mem_read_w),
 	
-	.we(we_w),								    // Mandar señal de write enable
-	.data_out(read_data_gpio_w[7:0]) 				// Mandar datos de escritura de gpio_port_in
+	.we(we_w),								    
+	.re(re_w)				
 );
-
 
 Multiplexer_2_to_1
 #(
@@ -340,21 +347,21 @@ Multiplexer_2_to_1
 
 MUX_MEMORY_OR_GPIO
 (
-	.Selector_i(we_w),
-	.Mux_Data_1_i(read_data_gpio_w),
+	.Selector_i(re_w),
+	.Mux_Data_1_i({{24{gpio_port_in[7]}},gpio_port_in[7:0]}),
 	.Mux_Data_0_i(read_data_mem_w),
 	
-	.Mux_Output_o(read_data_w)
+	.Mux_Output_o(read_mem_or_gpio_w)
 
 );
 
 Clock_Divider
 CLOCK_DIVIDER
 (
-	.clk_i(clk),      // Reloj de 50MHz de la FPGA
-	.reset(reset),      // Reset activo en bajo
+	.clk_i(clk),  
+	.reset(reset), 
 
-	.clk_o(clk_w)  // Reloj de 1Hz
+	.clk_o(clk_w) 
 );
 
 endmodule

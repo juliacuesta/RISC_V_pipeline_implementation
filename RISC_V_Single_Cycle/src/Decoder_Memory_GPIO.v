@@ -16,30 +16,27 @@ module Decoder_Memory_GPIO
 	input mem_write,
 	input mem_read,
 	
-	output reg we,								// Mandar señal de write enable
-	output reg [7:0] data_out  				// Mandar datos de escritura de gpio_port_OUT
-
-	
+	output reg we,							// Mandar señal Write enable
+	output reg re							// Mandar señal Read Enable	
 );
 
 localparam GPIO_in =  32'h10010028;
 localparam GPIO_out = 32'h10010024;
 
-always @ (*) begin 
-	we = 1'b0;
-	data_out = 8'h00;
-
+always @(mem_read,Address_in) begin
 	if(Address_in == GPIO_in) begin
-		if(mem_read) begin
-			data_out = data_in;
-		end
-	end 
-	else if (Address_in == GPIO_out) begin
-		if(mem_write) begin
-			we = 1'b1;
-		end
+		re = 1'b1;
+	end else begin
+		re = 1'b0;
 	end
 end
 
+always @(mem_write,Address_in) begin
+	if(Address_in == GPIO_out)begin
+		we = 1'b1;
+	end else begin
+		we = 1'b0;
+	end
+end
 
 endmodule 
