@@ -14,7 +14,8 @@
 ******************************************************************/
 module ALU_Control
 (
-	input funct7_i, 
+	input funct7_i,
+	input funct7_ext_i,
 	input [2:0] ALU_Op_i,
 	input [2:0] funct3_i,
 	
@@ -23,27 +24,29 @@ module ALU_Control
 
 );
 
-localparam R_Type_ADD		= 7'b0_000_000;
-localparam I_Type_ADDI		= 7'bx_001_000;
-localparam I_Type_SLLI		= 7'b0_001_001; // slli
-localparam I_Type_LOAD		= 7'bx_001_011; // lw
-localparam B_Type_BEQ		= 7'bx_100_000;
-localparam B_Type_BNE		= 7'bx_100_001;
-localparam B_Type_BGE		= 7'bx_100_101;
-localparam S_Type_SW			= 7'bx_010_010; // sw
-localparam U_Type_LUI		= 7'bx_110_xxx; // lui
-localparam J_Type				= 7'bx_101_xxx; // jal
-localparam I_Type_JAL		= 7'bx_101_000; // jalr
+localparam R_Type_ADD		= 8'b00_000_000;
+localparam R_Type_MUL		= 8'b01_000_000;
+localparam I_Type_ADDI		= 8'bxx_001_000;
+localparam I_Type_SLLI		= 8'b00_001_001; // slli
+localparam I_Type_LOAD		= 8'bxx_001_011; // lw
+localparam B_Type_BEQ		= 8'bxx_100_000;
+localparam B_Type_BNE		= 8'bxx_100_001;
+localparam B_Type_BGE		= 8'bxx_100_101;
+localparam S_Type_SW			= 8'bxx_010_010; // sw
+localparam U_Type_LUI		= 8'bxx_110_xxx; // lui
+localparam J_Type				= 8'bxx_101_xxx; // jal
+localparam I_Type_JAL		= 8'bxx_101_000; // jalr
 
 
 reg [3:0] alu_control_values;
-wire [6:0] selector;
+wire [7:0] selector;
 
-assign selector = {funct7_i, ALU_Op_i, funct3_i};
+assign selector = {funct7_i, funct7_ext_i, ALU_Op_i, funct3_i};
 
 always@(selector)begin
 	casex(selector)
 		R_Type_ADD: 	alu_control_values = 4'b0000;
+		R_Type_MUL:		alu_control_values = 4'b0111; // mul
 		I_Type_ADDI:   alu_control_values = 4'b0000;
 		I_Type_LOAD:	alu_control_values = 4'b0000; // lw usa ADD
 		S_Type_SW:		alu_control_values = 4'b0000; // sw usa ADD
