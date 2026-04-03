@@ -25,33 +25,35 @@ module ALU
 );
 
 localparam ADD		= 4'b0000;
-localparam SLLI	= 4'b0001; // slli
-localparam MUL    = 4'b0111; // mul
-localparam BEQ		= 4'b1000;
-localparam BNE    = 4'b1001;
-localparam BGE		= 4'b1011;
-localparam JAL		= 4'b1101; //jal
-localparam ADD0   = 4'b1110; //lui
+localparam SLL		= 4'b0001; // slli
+localparam SUB		= 4'b1000; // sub
+localparam MUL    = 4'b1001; // mul
+localparam BEQ		= 4'b1010;
+localparam BNE    = 4'b1011;
+localparam BGE		= 4'b1101;
+localparam JAL		= 4'b1110; //jal
+localparam LUI   	= 4'b1111; //lui
 
    
    always @ (A_i or B_i or ALU_Operation_i) 	
      begin
-		case (ALU_Operation_i)						// Operaciones Aritmeticas
-		ADD: 		ALU_Result_o = A_i + B_i; 
-		SLLI: 	ALU_Result_o = A_i << B_i[4:0]; 	// slli
+		case (ALU_Operation_i)							// Operaciones Aritmeticas
+		ADD: 		ALU_Result_o = A_i + B_i; 			// add,addi
+		SUB:		ALU_Result_o = A_i - B_i;
+		SLL: 		ALU_Result_o = A_i << B_i[4:0]; 	// sll,slli
 		MUL:		ALU_Result_o = A_i * B_i;
 		JAL: 		ALU_Result_o = A_i + 4;
-		ADD0: 	ALU_Result_o = B_i;
+		LUI: 		ALU_Result_o = B_i;
 		default:
 			ALU_Result_o = 0;
 		endcase // case(control)
 		
 
 		case (ALU_Operation_i)						// Operaciones Salto
-		JAL: Branch_o = 1'b1;						// Salto incondicional en jal
 		BEQ: Branch_o = (A_i == B_i) ? 1'b1 : 1'b0; 
 		BNE: Branch_o = (A_i != B_i) ? 1'b1 : 1'b0; 
 		BGE: Branch_o = (A_i >= B_i) ? 1'b1 : 1'b0; 
+		JAL: Branch_o = 1'b1;						// Salto incondicional en jal
 		default:
 			Branch_o = 1'b0;
 		endcase // case(control)

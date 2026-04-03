@@ -25,17 +25,19 @@ module ALU_Control
 );
 
 localparam R_Type_ADD		= 8'b00_000_000;
+localparam R_Type_SUB		= 8'b10_000_000;
 localparam R_Type_MUL		= 8'b01_000_000;
 localparam I_Type_ADDI		= 8'bxx_001_000;
 localparam I_Type_SLLI		= 8'b00_001_001; // slli
 localparam I_Type_LOAD		= 8'bxx_001_011; // lw
+localparam S_Type_SW			= 8'bxx_011_010; // sw
 localparam B_Type_BEQ		= 8'bxx_100_000;
 localparam B_Type_BNE		= 8'bxx_100_001;
 localparam B_Type_BGE		= 8'bxx_100_101;
-localparam S_Type_SW			= 8'bxx_010_010; // sw
-localparam U_Type_LUI		= 8'bxx_110_xxx; // lui
-localparam J_Type				= 8'bxx_101_xxx; // jal
 localparam I_Type_JAL		= 8'bxx_101_000; // jalr
+localparam J_Type				= 8'bxx_101_xxx; // jal
+localparam U_Type_LUI		= 8'bxx_110_xxx; // lui
+localparam U_Type_AUIPC		= 8'bxx_111_xxx; // auipc
 
 
 reg [3:0] alu_control_values;
@@ -46,17 +48,20 @@ assign selector = {funct7_i, funct7_ext_i, ALU_Op_i, funct3_i};
 always@(selector)begin
 	casex(selector)
 		R_Type_ADD: 	alu_control_values = 4'b0000;
-		R_Type_MUL:		alu_control_values = 4'b0111; // mul
+		R_Type_SUB:    alu_control_values = 4'b1000; // sub
+		R_Type_MUL:		alu_control_values = 4'b1001; // mul
 		I_Type_ADDI:   alu_control_values = 4'b0000;
+		I_Type_SLLI:	alu_control_values = 4'b0001; // slli
 		I_Type_LOAD:	alu_control_values = 4'b0000; // lw usa ADD
 		S_Type_SW:		alu_control_values = 4'b0000; // sw usa ADD
-		I_Type_SLLI:	alu_control_values = 4'b0001; // slli
-		B_Type_BNE: 	alu_control_values = 4'b1001;	// 4'b1xxx se aparta para instrucciones Tipo B
-		B_Type_BGE: 	alu_control_values = 4'b1011;
-		B_Type_BEQ: 	alu_control_values = 4'b1000;
-		U_Type_LUI:		alu_control_values = 4'b1110; // lui
-		J_Type:			alu_control_values = 4'b1101; // jal
-		I_Type_JAL: 	alu_control_values = 4'b1101; // jalr
+		B_Type_BEQ: 	alu_control_values = 4'b1010; // beq 1010 incio de tipo B
+		B_Type_BNE: 	alu_control_values = 4'b1011;	// bne
+		B_Type_BGE: 	alu_control_values = 4'b1101; // bge
+		J_Type:			alu_control_values = 4'b1110; // jal
+		I_Type_JAL: 	alu_control_values = 4'b1110; // jalr
+		U_Type_LUI:		alu_control_values = 4'b1111; // lui
+		U_Type_AUIPC:	alu_control_values = 4'b0000; // auipc usa ADD
+		
 		
 		default: alu_control_values = 4'b00_00;	
 	endcase

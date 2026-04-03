@@ -38,17 +38,18 @@ localparam J_Type				= 7'h6f;   // jal
 
 reg [9:0] control_values;
 
+//Se acomodan los casos por orden en el ISA
 always@(OP_i) begin
 	casex(OP_i)//                             76_54_3_210     
 		R_Type:				control_values = 10'b0_01_00_00_000; //	R opcode 000
 		I_Type_LOGIC:		control_values = 10'b0_01_00_01_001; //	I opcode 001
 		I_Type_LOAD:		control_values = 10'b0_11_10_01_001; //   lw opcode 001
-		S_Type:				control_values = 10'b0_00_01_01_010; //   sw opcode 010
+		S_Type:				control_values = 10'b0_00_01_01_011; //   sw opcode 010
 		B_Type:			   control_values = 10'b0_x0_00_00_100; //	B opcode 100
-		U_Type_AUIPC:		control_values = 10'b0_01_00_11_111; //   auipc opcode 111
-		U_Type_LUI:			control_values = 10'b0_01_00_01_110; //   lui opcode 110
 		I_Type_JAL:			control_values = 10'b1_01_00_10_101; //   jalr opcode 101 
 		J_Type:				control_values = 10'b0_01_00_10_101; //   jal opcode 101
+		U_Type_LUI:			control_values = 10'b0_01_00_01_110; //   lui opcode 110
+		U_Type_AUIPC:		control_values = 10'b0_01_00_11_111; //   auipc opcode 111
 		default:
 			control_values= 10'b000_00_000;
 		endcase
