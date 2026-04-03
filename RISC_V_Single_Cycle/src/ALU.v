@@ -28,6 +28,7 @@ localparam ADD		= 4'b0000;
 localparam BNE    = 4'b1001;
 localparam SLLI	= 4'b0001; // slli
 localparam ADD0   = 4'b1110; //lui
+localparam JAL	= 4'b1101; //jal
    
    always @ (A_i or B_i or ALU_Operation_i) 	
      begin
@@ -35,12 +36,14 @@ localparam ADD0   = 4'b1110; //lui
 		ADD: 		ALU_Result_o = A_i + B_i; 
 		SLLI: 	ALU_Result_o = A_i << B_i[4:0]; 	// slli
 		ADD0: 	ALU_Result_o = B_i;
+		JAL: 	ALU_Result_o = A_i + 4;
 		default:
 			ALU_Result_o = 0;
 		endcase // case(control)
 		
 
-		case (ALU_Operation_i)						// Operaciones comparativas 
+		case (ALU_Operation_i)						// Operaciones Salto
+		JAL: Branch_o = 1'b1;						// Salto incondicional en jal
 		BNE: Branch_o = (A_i != B_i) ? 1'b1 : 1'b0; 
 		default:
 			Branch_o = 1'b0;

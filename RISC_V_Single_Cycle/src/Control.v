@@ -31,6 +31,7 @@ localparam S_Type			   = 7'h23;   // sw
 localparam B_Type			   = 7'h63;
 localparam U_Type_AUIPC 	= 7'h17;   // auipc
 localparam U_Type_LUI	   = 7'h37;   // lui
+localparam J_Type				= 7'h6f;   // jal
 
 
 reg [8:0] control_values;
@@ -44,6 +45,7 @@ always@(OP_i) begin
 		B_Type:			   control_values = 9'bx0_00_00_100; //	B opcode 100
 		U_Type_AUIPC:		control_values = 9'b01_00_11_111; //   auipc opcode 111
 		U_Type_LUI:			control_values = 9'b01_00_01_110; //   lui opcode 110
+		J_Type:				control_values = 9'b01_00_10_101; //   jal opcode 101
 		default:
 			control_values= 9'b000_00_000;
 		endcase
