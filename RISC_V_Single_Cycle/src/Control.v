@@ -29,7 +29,9 @@ localparam I_Type_LOGIC		= 7'h13;
 localparam I_Type_LOAD		= 7'h03;   // lw
 localparam S_Type			   = 7'h23;   // sw
 localparam B_Type			   = 7'h63;
-localparam U_Type 			= 7'b0x1_0111; // Instruccciones tipo u se clasifican en 2 Opcodes 
+localparam U_Type_AUIPC 	= 7'h17;   // auipc
+localparam U_Type_LUI	   = 7'h37;   // lui
+
 
 reg [8:0] control_values;
 
@@ -40,7 +42,8 @@ always@(OP_i) begin
 		I_Type_LOAD:		control_values = 9'b11_10_01_001; //   lw opcode 001
 		S_Type:				control_values = 9'b00_01_01_010; //   sw opcode 010
 		B_Type:			   control_values = 9'bx0_00_00_100; //	B opcode 100
-		U_Type:				control_values = 9'b01_00_11_111; //   U opcode 111
+		U_Type_AUIPC:		control_values = 9'b01_00_11_111; //   auipc opcode 111
+		U_Type_LUI:			control_values = 9'b01_00_01_110; //   lui opcode 110
 		default:
 			control_values= 9'b000_00_000;
 		endcase

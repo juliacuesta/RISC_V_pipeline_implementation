@@ -32,6 +32,9 @@ always @(mem_read,Address_in) begin
 end
 
 always @(mem_write,Address_in) begin
+// agregar senal de w- write para escribir en el gpio
+// datain[9:0] case if data_in >0 w[1] = 1, else =0
+// se repite para cada address 
 	if(Address_in == GPIO_out)begin
 		we = 1'b1;
 	end else begin
