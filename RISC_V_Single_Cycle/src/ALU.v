@@ -26,6 +26,7 @@ module ALU
 
 localparam ADD		= 4'b0000;
 localparam SLL		= 4'b0001; // slli
+localparam SRL		= 4'b0101; // srl
 localparam SUB		= 4'b1000; // sub
 localparam MUL    = 4'b1001; // mul
 localparam BEQ		= 4'b1010;
@@ -41,6 +42,7 @@ localparam LUI   	= 4'b1111; //lui
 		ADD: 		ALU_Result_o = A_i + B_i; 			// add,addi
 		SUB:		ALU_Result_o = A_i - B_i;
 		SLL: 		ALU_Result_o = A_i << B_i[4:0]; 	// sll,slli
+		SRL: 		ALU_Result_o = A_i >> B_i[4:0]; 	// srl,srli
 		MUL:		ALU_Result_o = A_i * B_i;
 		JAL: 		ALU_Result_o = A_i + 4;
 		LUI: 		ALU_Result_o = B_i;

@@ -26,6 +26,7 @@ module ALU_Control
 
 localparam R_Type_ADD		= 8'b00_000_000;
 localparam R_Type_SLL		= 8'b00_000_001; //sll
+localparam R_Type_SRL		= 8'b00_000_101; //srl
 localparam R_Type_SUB		= 8'b10_000_000;
 localparam R_Type_MUL		= 8'b01_000_000;
 localparam I_Type_ADDI		= 8'bxx_001_000;
@@ -50,6 +51,7 @@ always@(selector)begin
 	casex(selector)
 		R_Type_ADD: 	alu_control_values = 4'b0000;
 		R_Type_SLL: 	alu_control_values = 4'b0001; // sll
+		R_Type_SRL: 	alu_control_values = 4'b0101; // srl
 		R_Type_SUB:    alu_control_values = 4'b1000; // sub
 		R_Type_MUL:		alu_control_values = 4'b1001; // mul
 		I_Type_ADDI:   alu_control_values = 4'b0000;
