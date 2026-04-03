@@ -48,6 +48,7 @@ wire reg_write_w;
 wire mem_to_reg_w;
 wire mem_write_w;
 wire mem_read_w;
+wire jalr_w;
 wire [2:0] alu_op_w;
 
 /** Program Counter**/
@@ -85,6 +86,9 @@ wire [31:0] read_data_or_alu_result_w;
 /**Multiplexer MUX_READ_MEM_OR_READ_GPIO_FOR_MEMORY**/
 wire [31:0] read_mem_or_gpio_w;
 
+/**Multiplexer MUX_PC_OR_RS1_FOR_PCSUM**/
+wire [31:0] pc_sum_w;
+
 /**ALU Control**/
 wire [3:0] alu_operation_w;
 
@@ -120,7 +124,8 @@ CONTROL_UNIT
 	.Reg_Write_o(reg_write_w),
 	.Mem_to_Reg_o(mem_to_reg_w),
 	.Mem_Read_o(mem_read_w),
-	.Mem_Write_o(mem_write_w)
+	.Mem_Write_o(mem_write_w),
+	.Jalr_o(jalr_w)
 );
 
 PC_Register
@@ -149,6 +154,20 @@ PROGRAM_MEMORY
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+MUX_PC_OR_RS1_FOR_SUMPC
+(
+	.Selector_i(jalr_w),
+	.Mux_Data_0_i(pc_w),
+	.Mux_Data_1_i(read_data_1_w),
+	
+	.Mux_Output_o(pc_sum_w)
+
+);
+
 
 Adder_32_Bits
 PC_PLUS_4
@@ -175,7 +194,7 @@ SHIFT_INMMEDIATE_UNIT
 Adder_32_Bits
 PC_PLUS_IMM
 (
-	.Data0(pc_w),
+	.Data0(pc_sum_w),
 	.Data1(shift_value_w),
 	
 	.Result(pc_plus_imm_w)

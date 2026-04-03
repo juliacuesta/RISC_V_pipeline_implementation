@@ -33,6 +33,7 @@ localparam B_Type_BGE		= 7'bx_100_101;
 localparam S_Type_SW			= 7'bx_010_010; // sw
 localparam U_Type_LUI		= 7'bx_110_xxx; // lui
 localparam J_Type				= 7'bx_101_xxx; // jal
+localparam I_Type_JAL		= 7'bx_101_000; // jalr
 
 
 reg [3:0] alu_control_values;
@@ -52,6 +53,7 @@ always@(selector)begin
 		B_Type_BEQ: 	alu_control_values = 4'b1000;
 		U_Type_LUI:		alu_control_values = 4'b1110; // lui
 		J_Type:			alu_control_values = 4'b1101; // jal
+		I_Type_JAL: 	alu_control_values = 4'b1101; // jalr
 		
 		default: alu_control_values = 4'b00_00;	
 	endcase

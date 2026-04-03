@@ -15,6 +15,7 @@ module Control
 (
 	input [6:0]OP_i,
 	
+	output Jalr_o,
 	output Mem_Read_o,
 	output Mem_to_Reg_o,
 	output Mem_Write_o,
@@ -27,6 +28,7 @@ module Control
 localparam R_Type				= 7'h33;
 localparam I_Type_LOGIC		= 7'h13;
 localparam I_Type_LOAD		= 7'h03;   // lw
+localparam I_Type_JAL		= 7'h67;
 localparam S_Type			   = 7'h23;   // sw
 localparam B_Type			   = 7'h63;
 localparam U_Type_AUIPC 	= 7'h17;   // auipc
@@ -34,22 +36,25 @@ localparam U_Type_LUI	   = 7'h37;   // lui
 localparam J_Type				= 7'h6f;   // jal
 
 
-reg [8:0] control_values;
+reg [9:0] control_values;
 
 always@(OP_i) begin
 	casex(OP_i)//                             76_54_3_210     
-		R_Type:				control_values = 9'b01_00_00_000; //	R opcode 000
-		I_Type_LOGIC:		control_values = 9'b01_00_01_001; //	I opcode 001
-		I_Type_LOAD:		control_values = 9'b11_10_01_001; //   lw opcode 001
-		S_Type:				control_values = 9'b00_01_01_010; //   sw opcode 010
-		B_Type:			   control_values = 9'bx0_00_00_100; //	B opcode 100
-		U_Type_AUIPC:		control_values = 9'b01_00_11_111; //   auipc opcode 111
-		U_Type_LUI:			control_values = 9'b01_00_01_110; //   lui opcode 110
-		J_Type:				control_values = 9'b01_00_10_101; //   jal opcode 101
+		R_Type:				control_values = 10'b0_01_00_00_000; //	R opcode 000
+		I_Type_LOGIC:		control_values = 10'b0_01_00_01_001; //	I opcode 001
+		I_Type_LOAD:		control_values = 10'b0_11_10_01_001; //   lw opcode 001
+		S_Type:				control_values = 10'b0_00_01_01_010; //   sw opcode 010
+		B_Type:			   control_values = 10'b0_x0_00_00_100; //	B opcode 100
+		U_Type_AUIPC:		control_values = 10'b0_01_00_11_111; //   auipc opcode 111
+		U_Type_LUI:			control_values = 10'b0_01_00_01_110; //   lui opcode 110
+		I_Type_JAL:			control_values = 10'b1_01_00_10_101; //   jalr opcode 101 
+		J_Type:				control_values = 10'b0_01_00_10_101; //   jal opcode 101
 		default:
-			control_values= 9'b000_00_000;
+			control_values= 10'b000_00_000;
 		endcase
 end	
+
+assign Jalr_o = control_values[9];
 
 assign Mem_to_Reg_o = control_values[8];
 
