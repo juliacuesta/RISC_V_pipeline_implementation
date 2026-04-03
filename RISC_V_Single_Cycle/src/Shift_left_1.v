@@ -19,17 +19,17 @@ module Shift_left_1
 	
 	output reg [N-1:0] shift_value_o		// Valor desplazado
 );
-
+localparam J_Type 		= 3'b101;
 localparam B_Type       = 3'b100;  // Alu Opcode para instrucciones Tipo B
 localparam U_Type_AUIPC = 3'b111;  // Alu Opcode para instrucciones Tipo U auipc
 localparam U_Type_LUI   = 3'b110;  // Alu Opcode para instrucciones Tipo U lui
 
 always@(Alu_Op_i or Imm_i) begin
 	casex(Alu_Op_i)
-	
-		B_Type:  	shift_value_o = Imm_i << 1; // Desplazamiento de 1 bit en Tipo B
+		J_Type:				shift_value_o = Imm_i << 1;
+		B_Type:  			shift_value_o = Imm_i << 1; // Desplazamiento de 1 bit en Tipo B
 		U_Type_AUIPC:  	shift_value_o = Imm_i << 12; // Desplazamiento de 12 bits en Tipo U
-		U_Type_LUI:  	shift_value_o = Imm_i << 12; // Desplazamiento de 12 bits en Tipo U
+		U_Type_LUI:  		shift_value_o = Imm_i << 12; // Desplazamiento de 12 bits en Tipo U
 		
 		default: 	shift_value_o=Imm_i; 			// Sin Desplazamiento
 		
