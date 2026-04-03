@@ -25,11 +25,12 @@ module ALU
 );
 
 localparam ADD		= 4'b0000;
+localparam BEQ		= 4'b1000;
 localparam BNE    = 4'b1001;
 localparam BGE		= 4'b1011;
 localparam SLLI	= 4'b0001; // slli
 localparam ADD0   = 4'b1110; //lui
-localparam JAL	= 4'b1101; //jal
+localparam JAL		= 4'b1101; //jal
    
    always @ (A_i or B_i or ALU_Operation_i) 	
      begin
@@ -45,6 +46,7 @@ localparam JAL	= 4'b1101; //jal
 
 		case (ALU_Operation_i)						// Operaciones Salto
 		JAL: Branch_o = 1'b1;						// Salto incondicional en jal
+		BEQ: Branch_o = (A_i == B_i) ? 1'b1 : 1'b0; 
 		BNE: Branch_o = (A_i != B_i) ? 1'b1 : 1'b0; 
 		BGE: Branch_o = (A_i >= B_i) ? 1'b1 : 1'b0; 
 		default:

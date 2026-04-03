@@ -27,6 +27,7 @@ localparam R_Type_ADD		= 7'b0_000_000;
 localparam I_Type_ADDI		= 7'bx_001_000;
 localparam I_Type_SLLI		= 7'b0_001_001; // slli
 localparam I_Type_LOAD		= 7'bx_001_011; // lw
+localparam B_Type_BEQ		= 7'bx_100_000;
 localparam B_Type_BNE		= 7'bx_100_001;
 localparam B_Type_BGE		= 7'bx_100_101;
 localparam S_Type_SW			= 7'bx_010_010; // sw
@@ -48,6 +49,7 @@ always@(selector)begin
 		I_Type_SLLI:	alu_control_values = 4'b0001; // slli
 		B_Type_BNE: 	alu_control_values = 4'b1001;	// 4'b1xxx se aparta para instrucciones Tipo B
 		B_Type_BGE: 	alu_control_values = 4'b1011;
+		B_Type_BEQ: 	alu_control_values = 4'b1000;
 		U_Type_LUI:		alu_control_values = 4'b1110; // lui
 		J_Type:			alu_control_values = 4'b1101; // jal
 		
