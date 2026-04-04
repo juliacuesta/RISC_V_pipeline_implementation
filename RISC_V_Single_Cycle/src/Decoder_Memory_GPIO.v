@@ -20,8 +20,8 @@ module Decoder_Memory_GPIO
 	output reg re							// Mandar señal Read Enable	
 );
 
-localparam GPIO_in =  32'h10010028;
-localparam GPIO_out = 32'h10010024;
+localparam GPIO_in =  32'h10010024;	// Direccion de switch de Inicio
+localparam GPIO_out = 32'h10010028;
 
 always @(mem_read,Address_in) begin
 	if(Address_in == GPIO_in) begin
@@ -31,10 +31,12 @@ always @(mem_read,Address_in) begin
 	end
 end
 
-always @(mem_write,Address_in) begin
-// agregar senal de w- write para escribir en el gpio
-// datain[9:0] case if data_in >0 w[1] = 1, else =0
-// se repite para cada address 
+// Idea para lectura de leds y torres hanoi
+// agregar variable w(write)[9] que sera data_in de gpio
+// if adrress torreN_celdaN==gpio_inN entonces se analiza el dato que contiene
+// if data_in > 0 (hay un disco en torre) w[N] == 1
+
+always @(mem_write,Address_in) begin 
 	if(Address_in == GPIO_out)begin
 		we = 1'b1;
 	end else begin

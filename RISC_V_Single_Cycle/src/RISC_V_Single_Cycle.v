@@ -28,6 +28,7 @@ module RISC_V_Single_Cycle
 	input clk,
 	input reset,
 	input [7:0] gpio_port_in,
+	
 	output [7:0] gpio_port_out
 	
 );
@@ -52,10 +53,9 @@ wire jalr_w;
 wire [2:0] alu_op_w;
 
 /** Program Counter**/
-wire [31:0] pc_next_w;
 wire [31:0] pc_w;
 
-/**Program Counter Options**/
+/**Program Counter Adder Options**/
 wire [31:0] pc_plus_imm_w;
 wire [31:0] pc_plus_4_w;
 
@@ -88,6 +88,9 @@ wire [31:0] read_mem_or_gpio_w;
 
 /**Multiplexer MUX_PC_OR_RS1_FOR_PCSUM**/
 wire [31:0] pc_sum_w;
+
+/**Multiplexer MUX_PC4_OR_PCIMM_FOR_NEXTPC**/
+wire [31:0] pc_next_w;
 
 /**ALU Control**/
 wire [3:0] alu_operation_w;
@@ -324,7 +327,7 @@ MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 
 Data_Memory
 #(	.DATA_WIDTH(32),
-	.MEMORY_DEPTH(1024)
+	.MEMORY_DEPTH(128)
 )
 DATA_MEMORY
 (
@@ -374,6 +377,8 @@ MUX_MEMORY_OR_GPIO
 	.Mux_Output_o(read_mem_or_gpio_w)
 
 );
+
+// Aun sin conectar para hacer simulaciones
 
 Clock_Divider
 CLOCK_DIVIDER

@@ -51,11 +51,11 @@ localparam LUI   	= 4'b1111; //lui
 		endcase // case(control)
 		
 
-		case (ALU_Operation_i)						// Operaciones Salto
+		case (ALU_Operation_i)								// Operaciones Salto
 		BEQ: Branch_o = (A_i == B_i) ? 1'b1 : 1'b0; 
 		BNE: Branch_o = (A_i != B_i) ? 1'b1 : 1'b0; 
 		BGE: Branch_o = (A_i >= B_i) ? 1'b1 : 1'b0; 
-		JAL: Branch_o = 1'b1;						// Salto incondicional en jal
+		JAL: Branch_o = 1'b1;								// Salto incondicional en jal
 		default:
 			Branch_o = 1'b0;
 		endcase // case(control)
