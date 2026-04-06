@@ -15,7 +15,7 @@
 module Program_Memory
 #
 (
-	parameter MEMORY_DEPTH = 32,
+	parameter MEMORY_DEPTH = 128,
 	parameter DATA_WIDTH = 32
 )
 (

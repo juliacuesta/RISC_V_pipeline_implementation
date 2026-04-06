@@ -19,8 +19,8 @@
 
 module RISC_V_Single_Cycle
 #(
-	parameter PROGRAM_MEMORY_DEPTH = 64,
-	parameter DATA_MEMORY_DEPTH = 128
+	parameter PROGRAM_MEMORY_DEPTH = 128,
+	parameter DATA_MEMORY_DEPTH = 32
 )
 
 (
@@ -330,7 +330,7 @@ MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 
 Data_Memory
 #(	.DATA_WIDTH(32),
-	.MEMORY_DEPTH(128)
+	.MEMORY_DEPTH(1024)
 )
 DATA_MEMORY
 (
@@ -346,7 +346,7 @@ DATA_MEMORY
 GPIO
 GPIO_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.gpio_port_in(gpio_port_in),  
 	.data_in(w_w), 

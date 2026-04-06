@@ -15,7 +15,7 @@ module GPIO
 	output reg [8:0] gpio_port_out  // LEDs LEDR0-LEDR7
 );
 
-always@(posedge clk or negedge reset) begin
+always@(negedge reset,posedge clk) begin
 	if(reset == 0)
 		gpio_port_out <= 9'b0;      // Apagar todos los LEDs en reset
 	else begin

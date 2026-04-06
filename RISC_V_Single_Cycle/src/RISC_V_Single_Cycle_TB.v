@@ -16,7 +16,7 @@ module RISC_V_Single_Cycle_TB();
 reg clk_tb=0;
 reg reset_tb=0;
 reg gpio_port_in_tb=0;
-wire [7:0] gpio_port_out_tb;
+wire [8:0] gpio_port_out_tb;
   
   
   
