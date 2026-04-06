@@ -53,7 +53,7 @@ if (reset==0) begin
 w<=9'b0;
 we<=1'b0;
 end else begin
-	if(Address_in == GPIO_T1_1) begin
+	if(mem_write && Address_in == GPIO_T1_1) begin
 		w[0] <= (data_in > 0)? 1'b1 : 1'b0;
 		we <= 1'b1;
 	end else if (mem_write && Address_in == GPIO_T1_2) begin
