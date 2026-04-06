@@ -27,9 +27,10 @@ module RISC_V_Single_Cycle
 	// Inputs
 	input clk,
 	input reset,
-	input [7:0] gpio_port_in,
+	input gpio_port_in,
 	
-	output [7:0] gpio_port_out
+	output led,
+	output [8:0] gpio_port_out
 	
 );
 //******************************************************************/
@@ -41,6 +42,7 @@ module RISC_V_Single_Cycle
 
 /**Clock**/
 wire clk_w;
+wire clk_pll_w;
 
 /**Control**/
 wire alu_src1_w;
@@ -103,6 +105,7 @@ wire we_w;
 
 /**Decoder GPIO**/
 wire re_w;
+wire [8:0] w_w;
 
 /**Data Memory**/
 wire [31:0] read_data_mem_w;
@@ -134,7 +137,7 @@ CONTROL_UNIT
 PC_Register
 PROGRAM_COUNTER
 (
-	.clk(clk),
+	.clk(clk_w),
 	.reset(reset),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
@@ -228,7 +231,7 @@ MUX_PC4_OR_IMM_FOR_NEXTPC
 Register_File
 REGISTER_FILE_UNIT
 (
-	.clk(clk),
+	.clk(clk_w),
 	.reset(reset),
 	.Reg_Write_i(reg_write_w),
 	.Write_Register_i(instruction_bus_w[11:7]),
@@ -331,7 +334,7 @@ Data_Memory
 )
 DATA_MEMORY
 (
-	.clk(clk),
+	.clk(clk_w),
 	.Mem_Write_i(mem_write_w),
 	.Mem_Read_i(mem_read_w),
 	.Write_Data_i(read_data_2_w),
@@ -343,10 +346,10 @@ DATA_MEMORY
 GPIO
 GPIO_UNIT
 (
-	.clk(clk),
+	.clk(clk_w),
 	.reset(reset),
 	.gpio_port_in(gpio_port_in),  
-	.data_in(read_data_2_w[7:0]), 
+	.data_in(w_w), 
 	.we(we_w),                    
 
 	.gpio_port_out(gpio_port_out) 
@@ -354,13 +357,15 @@ GPIO_UNIT
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
+	.clk(clk_w),
 	.data_in(read_data_2_w[7:0]),		
 	.Address_in(alu_result_w),	 		
 	.mem_write(mem_write_w),
 	.mem_read(mem_read_w),
 	
 	.we(we_w),								    
-	.re(re_w)				
+	.re(re_w),
+	.w(w_w)
 );
 
 Multiplexer_2_to_1
@@ -371,23 +376,29 @@ Multiplexer_2_to_1
 MUX_MEMORY_OR_GPIO
 (
 	.Selector_i(re_w),
-	.Mux_Data_1_i({{24{gpio_port_in[7]}},gpio_port_in[7:0]}),
+	.Mux_Data_1_i({{31{gpio_port_in}},gpio_port_in}),
 	.Mux_Data_0_i(read_data_mem_w),
 	
 	.Mux_Output_o(read_mem_or_gpio_w)
 
 );
 
-// Aun sin conectar para hacer simulaciones
+clock	
+clock_inst (
+	.inclk0 ( clk ),
+	.c0 ( clk_pll_w)
+	);
+
 
 Clock_Divider
 CLOCK_DIVIDER
 (
-	.clk_i(clk),  
+	.clk_i(clk_pll_w),  
 	.reset(reset), 
 
 	.clk_o(clk_w) 
 );
 
+assign led = clk_w;
 endmodule
 

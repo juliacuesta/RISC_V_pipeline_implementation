@@ -11,20 +11,31 @@
 
 module Decoder_Memory_GPIO
 (
-	input [7:0] data_in,		 			// Lectura del gpio_port_in
+	input clk,
+	input [7:0] data_in,		 	
 	input [31:0] Address_in,	 		// Lectura del Address bus 
 	input mem_write,
 	input mem_read,
 	
 	output reg we,							// Mandar señal Write enable
-	output reg re							// Mandar señal Read Enable	
+	output reg re,							// Mandar señal Read Enable
+	output reg [8:0] w
 );
 
 localparam GPIO_in =  32'h10010024;	// Direccion de switch de Inicio
-localparam GPIO_out = 32'h10010028;
+localparam GPIO_T1_1 = 32'h10010000;
+localparam GPIO_T1_2 = 32'h10010004;
+localparam GPIO_T1_3 = 32'h10010008;
+localparam GPIO_T2_1 = 32'h1001000c;
+localparam GPIO_T2_2 = 32'h10010010;
+localparam GPIO_T2_3 = 32'h10010014;
+localparam GPIO_T3_1 = 32'h10010018;
+localparam GPIO_T3_2 = 32'h1001001c;
+localparam GPIO_T3_3 = 32'h10010020;
 
-always @(mem_read,Address_in) begin
-	if(Address_in == GPIO_in) begin
+
+always @(posedge clk) begin
+	if( mem_read && Address_in == GPIO_in) begin
 		re = 1'b1;
 	end else begin
 		re = 1'b0;
@@ -36,12 +47,37 @@ end
 // if adrress torreN_celdaN==gpio_inN entonces se analiza el dato que contiene
 // if data_in > 0 (hay un disco en torre) w[N] == 1
 
-always @(mem_write,Address_in) begin 
-	if(Address_in == GPIO_out)begin
+always @(posedge clk) begin 
+	if(mem_write && Address_in == GPIO_T1_1) begin
+		w[0] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
+	end else if (mem_write && Address_in == GPIO_T1_2) begin
+		w[1] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
+	end else if (mem_write && Address_in == GPIO_T1_3) begin
+		w[2] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
+	end else if (mem_write && Address_in == GPIO_T2_1) begin
+		w[3] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
+	end else if (mem_write && Address_in == GPIO_T2_2) begin
+		w[4] <= (data_in > 0)? 1'b1 : 1'b0;
 		we = 1'b1;
+	end else if (mem_write && Address_in == GPIO_T2_3) begin
+		w[5] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
+	end else if (mem_write && Address_in == GPIO_T3_1) begin
+		w[6] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
+	end else if (mem_write && Address_in == GPIO_T3_2) begin
+		w[7] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
+	end else if (mem_write && Address_in == GPIO_T3_3) begin
+		w[8] <= (data_in > 0)? 1'b1 : 1'b0;
+		we <= 1'b1;
 	end else begin
-		we = 1'b0;
-	end
+		we <= 1'b0;
+	end 	
 end
 
 endmodule 

@@ -8,16 +8,16 @@ module GPIO
 (
 	input clk,
 	input reset,
-	input [7:0] gpio_port_in,    // Switches SW0-SW7
-	input [7:0] data_in,         // Dato que viene del Core
+	input gpio_port_in,    // Switches SW0-SW7
+	input [8:0] data_in,         // Dato que viene del Core
 	input we,                    // Write Enable: 1 = escribir en LEDs
 
-	output reg [7:0] gpio_port_out  // LEDs LEDR0-LEDR7
+	output reg [8:0] gpio_port_out  // LEDs LEDR0-LEDR7
 );
 
 always@(posedge clk or negedge reset) begin
 	if(reset == 0)
-		gpio_port_out <= 8'b0;      // Apagar todos los LEDs en reset
+		gpio_port_out <= 9'b0;      // Apagar todos los LEDs en reset
 	else begin
 		if(we)
 			gpio_port_out <= data_in; // Escribir dato en LEDs

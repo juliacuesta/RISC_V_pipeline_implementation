@@ -13,7 +13,7 @@ module Clock_Divider
 
 localparam MAX_COUNT = 25_000_000; // 50MHz / 2 = 25MHz ciclos para 1Hz
 
-reg [24:0] counter;
+reg [32:0] counter;
 
 always@(posedge clk_i or negedge reset) begin
 	if(reset == 0) begin
