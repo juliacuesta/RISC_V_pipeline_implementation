@@ -137,7 +137,7 @@ CONTROL_UNIT
 PC_Register
 PROGRAM_COUNTER
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
@@ -231,7 +231,7 @@ MUX_PC4_OR_IMM_FOR_NEXTPC
 Register_File
 REGISTER_FILE_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.Reg_Write_i(reg_write_w),
 	.Write_Register_i(instruction_bus_w[11:7]),
@@ -334,7 +334,7 @@ Data_Memory
 )
 DATA_MEMORY
 (
-	.clk(clk_w),
+	.clk(clk),
 	.Mem_Write_i(mem_write_w),
 	.Mem_Read_i(mem_read_w),
 	.Write_Data_i(read_data_2_w),
@@ -357,7 +357,8 @@ GPIO_UNIT
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
+	.reset(reset),
 	.data_in(read_data_2_w[7:0]),		
 	.Address_in(alu_result_w),	 		
 	.mem_write(mem_write_w),
@@ -376,14 +377,14 @@ Multiplexer_2_to_1
 MUX_MEMORY_OR_GPIO
 (
 	.Selector_i(re_w),
-	.Mux_Data_1_i({{31{gpio_port_in}},gpio_port_in}),
+	.Mux_Data_1_i({31'b0,gpio_port_in}),
 	.Mux_Data_0_i(read_data_mem_w),
 	
 	.Mux_Output_o(read_mem_or_gpio_w)
 
 );
 
-clock	
+/*clock	
 clock_inst (
 	.inclk0 ( clk ),
 	.c0 ( clk_pll_w)
@@ -400,5 +401,6 @@ CLOCK_DIVIDER
 );
 
 assign led = clk_w;
+*/
 endmodule
 

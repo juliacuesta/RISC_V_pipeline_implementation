@@ -12,6 +12,7 @@
 module Decoder_Memory_GPIO
 (
 	input clk,
+	input reset,
 	input [7:0] data_in,		 	
 	input [31:0] Address_in,	 		// Lectura del Address bus 
 	input mem_write,
@@ -34,8 +35,8 @@ localparam GPIO_T3_2 = 32'h1001001c;
 localparam GPIO_T3_3 = 32'h10010020;
 
 
-always @(posedge clk) begin
-	if( mem_read && Address_in == GPIO_in) begin
+always @(mem_read,Address_in) begin
+	if(Address_in == GPIO_in) begin
 		re = 1'b1;
 	end else begin
 		re = 1'b0;
@@ -47,7 +48,11 @@ end
 // if adrress torreN_celdaN==gpio_inN entonces se analiza el dato que contiene
 // if data_in > 0 (hay un disco en torre) w[N] == 1
 
-always @(posedge clk) begin 
+always @(posedge clk or negedge reset) begin
+if (reset==0) begin
+w<=9'b0;
+we<=1'b0;
+end else begin
 	if(mem_write && Address_in == GPIO_T1_1) begin
 		w[0] <= (data_in > 0)? 1'b1 : 1'b0;
 		we <= 1'b1;
@@ -62,7 +67,7 @@ always @(posedge clk) begin
 		we <= 1'b1;
 	end else if (mem_write && Address_in == GPIO_T2_2) begin
 		w[4] <= (data_in > 0)? 1'b1 : 1'b0;
-		we = 1'b1;
+		we <= 1'b1;
 	end else if (mem_write && Address_in == GPIO_T2_3) begin
 		w[5] <= (data_in > 0)? 1'b1 : 1'b0;
 		we <= 1'b1;
@@ -77,7 +82,8 @@ always @(posedge clk) begin
 		we <= 1'b1;
 	end else begin
 		we <= 1'b0;
-	end 	
+	end 
+end	
 end
 
 endmodule 

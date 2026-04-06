@@ -58,7 +58,7 @@ always@(selector)begin
 		R_Type_ADD: 	alu_control_values = 4'b0000;
 		R_Type_SLL: 	alu_control_values = 4'b0001; // sll
 		R_Type_SRL: 	alu_control_values = 4'b0101; // srl
-		R_Type_SUB:    	alu_control_values = 4'b1000; // sub
+		R_Type_SUB:    alu_control_values = 4'b1000; // sub
 		R_Type_MUL:		alu_control_values = 4'b1001; // mul
 		R_Type_OR:		alu_control_values = 4'b0010; // or
 		R_Type_AND:		alu_control_values = 4'b0011; // and
