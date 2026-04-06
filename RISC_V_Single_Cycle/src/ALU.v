@@ -32,13 +32,15 @@ localparam MUL    = 4'b1001; // mul
 localparam BEQ		= 4'b1010;
 localparam BNE    = 4'b1011;
 localparam BGE		= 4'b1101;
-localparam JAL		= 4'b1110; //jal
+localparam JAL   	= 4'b1110; //jal
 localparam LUI   	= 4'b1111; //lui
-
+localparam OR     = 4'b0010; // or, ori
+localparam AND    = 4'b0011; // and, andi
+localparam XOR    = 4'b0100; // xor, xori
    
    always @ (A_i or B_i or ALU_Operation_i) 	
      begin
-		case (ALU_Operation_i)							// Operaciones Aritmeticas
+		case (ALU_Operation_i)						// Operaciones Aritmeticas
 		ADD: 		ALU_Result_o = A_i + B_i; 			// add,addi
 		SUB:		ALU_Result_o = A_i - B_i;
 		SLL: 		ALU_Result_o = A_i << B_i[4:0]; 	// sll,slli
@@ -46,16 +48,19 @@ localparam LUI   	= 4'b1111; //lui
 		MUL:		ALU_Result_o = A_i * B_i;
 		JAL: 		ALU_Result_o = A_i + 4;
 		LUI: 		ALU_Result_o = B_i;
+		OR:			ALU_Result_o = A_i | B_i;			// or, ori
+		AND:		ALU_Result_o = A_i & B_i;			// and, andi
+		XOR:		ALU_Result_o = A_i ^ B_i;			// xor, xori
 		default:
 			ALU_Result_o = 0;
 		endcase // case(control)
 		
 
-		case (ALU_Operation_i)								// Operaciones Salto
+		case (ALU_Operation_i)						// Operaciones Salto
 		BEQ: Branch_o = (A_i == B_i) ? 1'b1 : 1'b0; 
 		BNE: Branch_o = (A_i != B_i) ? 1'b1 : 1'b0; 
 		BGE: Branch_o = (A_i >= B_i) ? 1'b1 : 1'b0; 
-		JAL: Branch_o = 1'b1;								// Salto incondicional en jal
+		JAL: Branch_o = 1'b1;						// Salto incondicional en jal
 		default:
 			Branch_o = 1'b0;
 		endcase // case(control)
