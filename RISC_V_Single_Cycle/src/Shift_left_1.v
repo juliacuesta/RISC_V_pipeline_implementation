@@ -1,6 +1,7 @@
 /******************************************************************
 * Description
-*	El modulo genera un shift de bits a la izquierda 
+*	El modulo genera un shift de bits a la izquierda segun el tipo de instruccion
+*  en caso de no requerirlo, no se realiza ningun cambio en la salida
 * Version:
 *	1.0
 * Authors:

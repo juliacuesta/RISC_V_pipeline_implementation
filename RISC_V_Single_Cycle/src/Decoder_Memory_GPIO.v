@@ -1,6 +1,8 @@
 /******************************************************************
 * Description
-*	GPIO
+*	Modulo de control de GPIO y memoria, al dectectar predeterminadas direcciones
+*  de memoria, la unidad de control activa la escritura del GPIO o habilita el 
+*  multiplexor para mandar en el bus de entrada los valores obtenidos por  el GPIO
 * Version:
 *	1.0
 * Author:

@@ -1,8 +1,8 @@
 /******************************************************************
 * Description
 *	This is the top-level of a RISC-V Microprocessor that can execute the next set of instructions:
-*		add
-*		addi
+*		add	xor	and	srl	xori	andi	lw		bne	bge	jalr	auipc
+*		sub	or		sll	addi	ori	slli	sw		beq	jal	lui	
 * This processor is written Verilog-HDL. It is synthesizabled into hardware.
 * Parameter MEMORY_DEPTH configures the program memory to allocate the program to
 * be executed. If the size of the program changes, thus, MEMORY_DEPTH must change.
@@ -29,6 +29,7 @@ module RISC_V_Single_Cycle
 	input reset,
 	input gpio_port_in,
 	
+	// Outputs
 	output led,
 	output [8:0] gpio_port_out
 	
@@ -160,6 +161,8 @@ PROGRAM_MEMORY
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
+
+/** Multiplexor para salto de instruccion JALR **/
 Multiplexer_2_to_1
 #(
 	.NBits(32)
@@ -185,7 +188,7 @@ PC_PLUS_4
 );
 
  
-// Desplazamiento de Imm 
+/** Desplazamiento de Inmediato **/
 Shift_left_1
 #(
 	.N(32)
@@ -197,6 +200,7 @@ SHIFT_INMMEDIATE_UNIT
 	.shift_value_o(shift_value_w)
 );
 
+/** Suma de PC para saltos **/
 Adder_32_Bits
 PC_PLUS_IMM
 (
@@ -205,6 +209,7 @@ PC_PLUS_IMM
 	
 	.Result(pc_plus_imm_w)
 );
+/** Multiplexor de saltos **/
 
 Multiplexer_2_to_1
 #(
@@ -243,6 +248,7 @@ REGISTER_FILE_UNIT
 
 );
 
+
 Immediate_Unit
 IMM_UNIT
 (  .op_i(instruction_bus_w[6:0]),
@@ -251,7 +257,7 @@ IMM_UNIT
 );
 
 
-// Selector de Rs2 o Imm (desplazado)
+/** Multiplexor de Rs2 o Imm (shift unit conectado) **/
 Multiplexer_2_to_1
 #(
 	.NBits(32)
@@ -270,7 +276,7 @@ Multiplexer_2_to_1
 	.NBits(32)
 )
 
-//Selector de Rs1 o PC
+/** Multiplexor de PC o Rs1 para instrucciones de rd = pc ... **/
 MUX_DATA_OR_PC_FOR_ALU
 (
 	.Selector_i(alu_src1_w),
@@ -309,10 +315,11 @@ Multiplexer_2_to_1
 #(
 	.NBits(32)
 )
+/** Multiplexor para seleccion de Memoria o ALU **/
 
 MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 (
-	.Selector_i(mem_to_reg_w),
+	.Selector_i(mem_to_reg_w), 
 	.Mux_Data_1_i(read_mem_or_gpio_w),
 	.Mux_Data_0_i(alu_result_w),
 	
@@ -354,6 +361,7 @@ GPIO_UNIT
 
 	.gpio_port_out(gpio_port_out) 
 );
+/** Unidad de control GPIO y memoria **/
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
@@ -373,7 +381,7 @@ Multiplexer_2_to_1
 #(
 	.NBits(32)
 )
-
+/** Multiplexor de bus de datos de entrada **/
 MUX_MEMORY_OR_GPIO
 (
 	.Selector_i(re_w),
@@ -401,5 +409,6 @@ CLOCK_DIVIDER
 );
 
 assign led = clk_w;
+
 endmodule
 

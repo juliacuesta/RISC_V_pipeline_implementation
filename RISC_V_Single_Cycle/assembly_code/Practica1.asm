@@ -4,7 +4,6 @@
 # Registro de inicio indicador para definir el numero de discos para el programa
 MAIN:
 	lui  s0, 0x10010               # s0 = 0x10010000 (Base del Data Segment -> Base de la Torre A)
-
 	# Inicializar programa en FPGA
 
 	lw t0, 36(s0)		       # address 0x10010024 switch en GPIO
@@ -19,6 +18,25 @@ MAIN:
 
 	# Inicializa direcciones de torres en base a N -> Reserva de N bloques del Data Segment por torre en función de N
 	jal  ra, INIT_MEM              # s0 = Torre A, s1 = Torre B, s2 = Torre C
+
+	# Limpiar N bloques de cada torre, evitar datos basura 
+	add t0, zero, zero             # indice que recorre las celdas de cada torre
+CLEAR_MEM:
+	bge  t0, a0, MEM_READY         # if (indice >= N) Fin limpieza
+	
+	slli t1, t0, 2                 # t1 -> offset = indice * 4
+	
+	add  t2, s0, t1                # &(direccion) Torre A [indice]
+	sw   zero, 0(t2)               # Torre A [indice] = 0
+	
+	add  t3, s1, t1                # &(direccion) TorreB [indice]
+	sw   zero, 0(t3)               # Torre B [indice] = 0
+	
+	add  t3, s2, t1                # &(direccion) Torre C [indice]
+	sw   zero, 0(t3)               # Torre C [indice] = 0
+	
+	addi t0, t0, 1                 # indice++
+	jal  zero, CLEAR_MEM
 
 MEM_READY:
 	# Almacenamiento de discos iniciales en Torre A
