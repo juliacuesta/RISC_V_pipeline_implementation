@@ -3,7 +3,7 @@
 * Registro MEM/WB del pipeline. Se encarga de guardar las señales y
 * datos del estado actual de MEM para pasarlos a la etapa de WB
 ******************************************************************/
-module Mem-Wb
+module Register_MEM_WB
 (
 	input clk,
 	input reset,
@@ -29,9 +29,9 @@ always@(posedge clk or negedge reset) begin
 	if(reset == 0) begin
 		reg_write_wb_o <= 0;
 		mem_to_reg_wb_o <= 0;
-		read_data_wb_o <= 0;
-		alu_result_wb_o <= 0;
-		write_register_wb_o <= 0;
+		read_data_wb_o <= 32'b0;
+		alu_result_wb_o <= 32'b0;
+		write_register_wb_o <= 5'b0;
 	end else begin
 		reg_write_wb_o <= reg_write_mem;
 		mem_to_reg_wb_o <= mem_to_reg_mem;

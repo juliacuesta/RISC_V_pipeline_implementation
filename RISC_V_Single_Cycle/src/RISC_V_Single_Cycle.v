@@ -83,9 +83,6 @@ wire [31:0] read_data_2_or_imm_w;
 /**Multiplexer MUX_DATA_OR_PC_FOR_ALU**/
 wire [31:0] read_data_1_or_pc_w;
 
-/**Multiplexer MUX_READ_MEM_OR_READ_GPIO_FOR_MEMORY**/
-wire [31:0] read_mem_or_gpio_w;
-
 /**Multiplexer MUX_PC_OR_RS1_FOR_PCSUM**/
 wire [31:0] pc_sum_w;
 
@@ -97,24 +94,39 @@ wire [3:0] alu_operation_w;
 
 /**Instruction Bus**/	
 wire [31:0] instruction_bus_w;
+//****************** EX STAGE *************************************/ 
+//******************************************************************/
+/// Variables pueden cambiar, conexiones de salida de id/ex
+wire reg_write_ex_w;
+wire mem_to_reg_ex_w;
+wire mem_write_ex_w;
+wire mem_read_ex_w;
+wire [4:0] write_register_ex_w;
 
-/**GPIO**/
-wire we_w;
+//****************** MEM STAGE *************************************/ 
+//******************************************************************/
 
-/**Decoder GPIO**/
-wire re_w;
-wire [8:0] w_w;
+/**EX/MEM Register**/
+wire reg_write_mem_w;
+wire mem_to_reg_mem_w;
+wire mem_write_mem_w;
+wire mem_read_mem_w;
+wire branch_mem_w;
+wire [31:0] pc_branch_mem_w;
+wire [31:0] read_data_2_mem_w;
+wire [31:0] alu_result_mem_w;
+wire [4:0] write_register_mem_w;
 
 /**Data Memory**/
 wire [31:0] read_data_mem_w;
-//****************** MEM STAGE *************************************/ 
-//******************************************************************/
-wire reg_write_mem_w;
-wire mem_to_reg_mem_w;
-wire read_data_mem_w;
-wire alu_result_mem_w;
-wire write_register_mem_w;
 
+/**Decoder GPIO**/
+wire re_w;
+wire we_w;
+wire [8:0] w_w;
+
+/**Multiplexer MUX_READ_MEM_OR_READ_GPIO_FOR_MEMORY**/
+wire [31:0] read_mem_or_gpio_w;
 
 //****************** WB STAGE **************************************/ 
 //******************************************************************/
@@ -225,17 +237,17 @@ PC_PLUS_IMM
 	
 	.Result(pc_plus_imm_w)
 );
-/** Multiplexor de saltos **/
 
+/** Multiplexor de saltos **/
 Multiplexer_2_to_1
 #(
 	.NBits(32)
 )
 MUX_PC4_OR_IMM_FOR_NEXTPC
 (
-	.Selector_i(branch_w),
+	.Selector_i(branch_mem_w),
 	.Mux_Data_0_i(pc_plus_4_w),
-	.Mux_Data_1_i(pc_plus_imm_w),
+	.Mux_Data_1_i(pc_branch_mem_w),
 	
 	.Mux_Output_o(pc_next_w)
 
@@ -326,21 +338,49 @@ ALU_UNIT(
 	.Branch_o(branch_w),
 	.ALU_Result_o(alu_result_w)
 );
-
+//*********** Etapa MEM *********************************************/
+//******************************************************************/
+//******************************************************************/
+Register_EX_MEM
+REGISTER_MEM_UNIT
+(
+	.clk(clk),
+	.reset(reset),
+	
+	.reg_write_ex(reg_write_ex),
+	.mem_to_reg_ex(mem_to_reg_ex),
+	.mem_write_ex(mem_write_ex),
+	.mem_read_ex(mem_read_ex),
+	.branch_ex(branch_w),
+	.pc_branch_ex(pc_plus_imm_w),
+	.read_data_2_ex(read_data_2_or_imm_w),
+	.alu_result_ex(alu_result_w),
+	.write_register_ex(write_register_ex_w),
+	
+	.reg_write_mem_o(reg_write_mem_w),
+	.mem_to_reg_mem_o(mem_to_reg_mem_w),
+	.mem_write_mem_o(mem_write_mem_w),
+	.mem_read_mem_o(mem_read_mem_w),
+	.branch_mem_o(branch_mem_w),
+	.pc_branch_mem_o(pc_branch_mem_w),
+	.read_data_2_mem_o(read_data_2_mem_w),
+	.alu_result_mem_o(alu_result_mem_w),
+	.write_register_mem_o(write_register_mem_w)
+);
 
 //*********** Etapa WB *********************************************/
 //******************************************************************/
 //******************************************************************/
 
 /** Registro MEM/WB **/
-Register_MEM-WB
+Register_MEM_WB
 REGISTER_MEM_WB_UNIT
 (
 	.clk(clk),
 	.reset(reset),
 	.reg_write_mem(reg_write_mem_w),
 	.mem_to_reg_mem(mem_to_reg_mem_w),
-	.read_data_mem(read_data_mem_w),
+	.read_data_mem(read_mem_or_gpio_w),
 	.alu_result_mem(alu_result_mem_w),
 	.write_register_mem(write_register_mem_w),
 	
@@ -380,10 +420,10 @@ Data_Memory
 DATA_MEMORY
 (
 	.clk(clk_w),
-	.Mem_Write_i(mem_write_w),
-	.Mem_Read_i(mem_read_w),
-	.Write_Data_i(read_data_2_w),
-	.Address_i(alu_result_w),
+	.Mem_Write_i(mem_write_mem_w),
+	.Mem_Read_i(mem_read_mem_w),
+	.Write_Data_i(read_data_2_mem_w),
+	.Address_i(alu_result_mem_w),
 
 	.Read_Data_o(read_data_mem_w)
 );
@@ -405,10 +445,10 @@ DECODER_UNIT
 (
 	.clk(clk_w),
 	.reset(reset),
-	.data_in(read_data_2_w[7:0]),		
-	.Address_in(alu_result_w),	 		
-	.mem_write(mem_write_w),
-	.mem_read(mem_read_w),
+	.data_in(read_data_2_mem_w[7:0]),		
+	.Address_in(alu_result_mem_w),	 		
+	.mem_write(mem_write_mem_w),
+	.mem_read(mem_read_mem_w),
 	
 	.we(we_w),								    
 	.re(re_w),
@@ -429,6 +469,13 @@ MUX_MEMORY_OR_GPIO
 	.Mux_Output_o(read_mem_or_gpio_w)
 
 );
+
+//***********Relojes************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
+//******************************************************************/
 
 clock_pll	
 clock_pll_inst 
