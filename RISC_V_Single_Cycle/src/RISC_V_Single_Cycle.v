@@ -83,9 +83,6 @@ wire [31:0] read_data_2_or_imm_w;
 /**Multiplexer MUX_DATA_OR_PC_FOR_ALU**/
 wire [31:0] read_data_1_or_pc_w;
 
-/**Multiplexer MUX_DATA_OR_ALU_RESULT_FOR_REGISTER**/
-wire [31:0] read_data_or_alu_result_w;
-
 /**Multiplexer MUX_READ_MEM_OR_READ_GPIO_FOR_MEMORY**/
 wire [31:0] read_mem_or_gpio_w;
 
@@ -110,8 +107,27 @@ wire [8:0] w_w;
 
 /**Data Memory**/
 wire [31:0] read_data_mem_w;
+//****************** MEM STAGE *************************************/ 
+//******************************************************************/
+wire reg_write_mem_w;
+wire mem_to_reg_mem_w;
+wire read_data_mem_w;
+wire alu_result_mem_w;
+wire write_register_mem_w;
 
 
+//****************** WB STAGE **************************************/ 
+//******************************************************************/
+
+/**MEM/WB Register**/
+wire reg_write_wb_w;
+wire mem_to_reg_wb_w;
+wire [31:0] read_data_wb_w;
+wire [31:0] alu_result_wb_w;
+wire [4:0] write_register_wb_w;
+
+/**Multiplexer MUX_DATA_OR_ALU_RESULT_FOR_REGISTER**/
+wire [31:0] read_data_or_alu_result_w;
 
 //***********Modulos de inicio**************************************/ 
 //******************************************************************/
@@ -238,8 +254,8 @@ REGISTER_FILE_UNIT
 (
 	.clk(clk_w),
 	.reset(reset),
-	.Reg_Write_i(reg_write_w),
-	.Write_Register_i(instruction_bus_w[11:7]),
+	.Reg_Write_i(reg_write_wb_w),
+	.Write_Register_i(write_register_wb_w),
 	.Read_Register_1_i(instruction_bus_w[19:15]),
 	.Read_Register_2_i(instruction_bus_w[24:20]),
 	.Write_Data_i(read_data_or_alu_result_w),
@@ -311,20 +327,42 @@ ALU_UNIT(
 	.ALU_Result_o(alu_result_w)
 );
 
+
+//*********** Etapa WB *********************************************/
+//******************************************************************/
+//******************************************************************/
+
+/** Registro MEM/WB **/
+Register_MEM-WB
+REGISTER_MEM_WB_UNIT
+(
+	.clk(clk),
+	.reset(reset),
+	.reg_write_mem(reg_write_mem_w),
+	.mem_to_reg_mem(mem_to_reg_mem_w),
+	.read_data_mem(read_data_mem_w),
+	.alu_result_mem(alu_result_mem_w),
+	.write_register_mem(write_register_mem_w),
+	
+	.reg_write_wb_o(reg_write_wb_w),
+	.mem_to_reg_wb_o(mem_to_reg_wb_w),
+	.read_data_wb_o(read_data_wb_w),
+	.alu_result_wb_o(alu_result_wb_w),
+	.write_register_wb_o(write_register_wb_w)
+);
+
+/** Multiplexor para seleccion de Memoria o ALU **/
 Multiplexer_2_to_1
 #(
 	.NBits(32)
 )
-/** Multiplexor para seleccion de Memoria o ALU **/
-
 MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 (
-	.Selector_i(mem_to_reg_w), 
-	.Mux_Data_1_i(read_mem_or_gpio_w),
-	.Mux_Data_0_i(alu_result_w),
+	.Selector_i(mem_to_reg_wb_w), 
+	.Mux_Data_1_i(read_data_wb_w),
+	.Mux_Data_0_i(alu_result_wb_w),
 	
 	.Mux_Output_o(read_data_or_alu_result_w)
-
 );
 
 //***********Modulos de Perifericos*********************************/
