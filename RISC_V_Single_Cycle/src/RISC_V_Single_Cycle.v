@@ -31,7 +31,7 @@ module RISC_V_Single_Cycle
 	
 	// Outputs
 	output led,
-	output [8:0] gpio_port_out
+	output [4:0] gpio_port_out
 	
 );
 //******************************************************************/
@@ -123,7 +123,6 @@ wire [31:0] read_data_mem_w;
 /**Decoder GPIO**/
 wire re_w;
 wire we_w;
-wire [8:0] w_w;
 
 /**Multiplexer MUX_READ_MEM_OR_READ_GPIO_FOR_MEMORY**/
 wire [31:0] read_mem_or_gpio_w;
@@ -431,28 +430,26 @@ DATA_MEMORY
 GPIO
 GPIO_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.gpio_port_in(gpio_port_in),  
-	.data_in(w_w), 
+	.data_in(read_data_2_mem_w[4:0]), 
 	.we(we_w),                    
 
 	.gpio_port_out(gpio_port_out) 
 );
+
 /** Unidad de control GPIO y memoria **/
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
 	.clk(clk_w),
-	.reset(reset),
-	.data_in(read_data_2_mem_w[7:0]),		
+	.reset(reset),	
 	.Address_in(alu_result_mem_w),	 		
 	.mem_write(mem_write_mem_w),
-	.mem_read(mem_read_mem_w),
 	
 	.we(we_w),								    
-	.re(re_w),
-	.w(w_w)
+	.re(re_w)
 );
 
 Multiplexer_2_to_1
