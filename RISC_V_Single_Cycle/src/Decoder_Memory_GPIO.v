@@ -38,16 +38,12 @@ end
 */
 
 
-always @(posedge clk or negedge reset) begin
-	if (reset == 0) begin
-		we <= 0;
-	end else begin
-		if(Address_in == GPIO_out && mem_write) begin
+always @(mem_write,Address_in) begin
+		if(Address_in == GPIO_out) begin
 			we <= 1'b1;
 		end else begin
 			we <= 0;
-		end
-	end	
+		end	
 end
 
 endmodule 
