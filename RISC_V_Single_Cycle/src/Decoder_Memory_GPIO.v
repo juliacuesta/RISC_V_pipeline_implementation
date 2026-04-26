@@ -17,8 +17,9 @@ module Decoder_Memory_GPIO
 	input reset,	 	
 	input [31:0] Address_in,	 		// Lectura del Address bus 
 	input mem_write,
+	input mem_read,
 	
-	output reg we,							// Mandar señal Write enable
+	output reg we,					// Mandar señal Write enable
 	output re  						// Mandar señal Read Enable
 );
 
@@ -38,16 +39,12 @@ end
 */
 
 
-always @(posedge clk or negedge reset) begin
-	if (reset == 0) begin
-		we <= 0;
-	end else begin
+always @(mem_write,Address_in) begin
 		if(Address_in == GPIO_out && mem_write) begin
 			we <= 1'b1;
 		end else begin
 			we <= 0;
-		end
-	end	
+		end	
 end
 
 endmodule 

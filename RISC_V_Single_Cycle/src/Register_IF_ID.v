@@ -18,6 +18,7 @@ module Register_IF_ID
 );
 
 always@(posedge clk or negedge reset) begin
+
 	if(reset == 0) begin
 		pc_id_o <= 32'b0;
 		instruction_id_o <= 32'b0;

@@ -17,7 +17,7 @@ reg clk_tb=0;
 reg reset_tb=0;
 // Se agregar entrada y salida de GPIO
 reg gpio_port_in_tb=0;
-wire [8:0] gpio_port_out_tb;
+wire [4:0] gpio_port_out_tb;
   
   
   

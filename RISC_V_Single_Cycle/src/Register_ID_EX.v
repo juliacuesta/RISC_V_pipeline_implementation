@@ -50,6 +50,7 @@ module Register_ID_EX
 );
 
 always@(posedge clk or negedge reset) begin
+
 	if(reset == 0) begin
 		reg_write_ex_o <= 0;
 		mem_to_reg_ex_o <= 0;
@@ -67,7 +68,8 @@ always@(posedge clk or negedge reset) begin
 		funct3_ex_o <= 3'b0;
 		funct7_ex_o <= 0;
 		funct7_ext_ex_o <= 0;
-	end else begin
+	
+	   end else begin
 		reg_write_ex_o <= reg_write_id;
 		mem_to_reg_ex_o <= mem_to_reg_id;
 		mem_write_ex_o <= mem_write_id;
