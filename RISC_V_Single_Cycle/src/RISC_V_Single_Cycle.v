@@ -128,7 +128,6 @@ wire funct7_ext_id_ex_w;
 
 //****************** EX STAGE *************************************/ 
 //******************************************************************/
-/// Variables pueden cambiar, conexiones de salida de id/ex
 wire reg_write_ex_w;
 wire mem_to_reg_ex_w;
 wire mem_write_ex_w;
@@ -197,7 +196,7 @@ CONTROL_UNIT
 PC_Register
 PROGRAM_COUNTER
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
@@ -295,7 +294,7 @@ MUX_PC4_OR_IMM_FOR_NEXTPC
 Register_File
 REGISTER_FILE_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.Reg_Write_i(reg_write_wb_w),
 	.Write_Register_i(write_register_wb_w),
@@ -509,7 +508,7 @@ Data_Memory
 )
 DATA_MEMORY
 (
-	.clk(clk_w),
+	.clk(clk),
 	.Mem_Write_i(mem_write_mem_w),
 	.Mem_Read_i(mem_read_mem_w),
 	.Write_Data_i(read_data_2_mem_w),
@@ -535,7 +534,7 @@ GPIO_UNIT
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),	
 	.Address_in(alu_result_mem_w),	 		
 	.mem_write(mem_write_mem_w),
@@ -566,13 +565,13 @@ MUX_MEMORY_OR_GPIO
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
-
 clock_pll	
 clock_pll_inst 
 (
 	.inclk0 (clk),
 	.c0 (clk_pll_w)
 );
+
 
 
 Clock_Divider
@@ -587,3 +586,4 @@ CLOCK_DIVIDER
 assign led = clk_w;
 
 endmodule
+
