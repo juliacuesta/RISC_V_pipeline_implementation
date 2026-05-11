@@ -23,6 +23,8 @@ module Register_ID_EX
 	input [31:0] read_data_1_id,
 	input [31:0] read_data_2_id,
 	input [31:0] immediate_id,
+	input [4:0] read_register_1_id,
+	input [4:0] read_register_2_id,
 	input [4:0] write_register_id,
 	input [2:0] funct3_id,
 	input funct7_id,
@@ -43,6 +45,8 @@ module Register_ID_EX
 	output reg [31:0] read_data_1_ex_o,
 	output reg [31:0] read_data_2_ex_o,
 	output reg [31:0] immediate_ex_o,
+	output reg [4:0] read_register_1_ex_o,
+	output reg [4:0] read_register_2_ex_o,
 	output reg [4:0] write_register_ex_o,
 	output reg [2:0] funct3_ex_o,
 	output reg funct7_ex_o,
@@ -64,6 +68,8 @@ always@(posedge clk or negedge reset) begin
 		read_data_1_ex_o <= 32'b0;
 		read_data_2_ex_o <= 32'b0;
 		immediate_ex_o <= 32'b0;
+	   read_register_1_ex_o <= 5'b0;
+		read_register_2_ex_o <= 5'b0;
 		write_register_ex_o <= 5'b0;
 		funct3_ex_o <= 3'b0;
 		funct7_ex_o <= 0;
@@ -82,6 +88,8 @@ always@(posedge clk or negedge reset) begin
 		read_data_1_ex_o <= read_data_1_id;
 		read_data_2_ex_o <= read_data_2_id;
 		immediate_ex_o <= immediate_id;
+		read_register_1_ex_o <= read_register_1_id;
+		read_register_2_ex_o <= read_register_2_id;
 		write_register_ex_o <= write_register_id;
 		funct3_ex_o <= funct3_id;
 		funct7_ex_o <= funct7_id;

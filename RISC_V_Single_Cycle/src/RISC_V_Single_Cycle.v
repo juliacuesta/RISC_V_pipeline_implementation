@@ -36,7 +36,6 @@ module RISC_V_Single_Cycle
 );
 //******************************************************************/
 //******************************************************************/
-
 //******************************************************************/
 //******************************************************************/
 /* Signals to connect modules*/
@@ -86,6 +85,7 @@ wire [31:0] read_data_2_or_imm_w;
 /**Multiplexer MUX_DATA_OR_PC_FOR_ALU**/
 wire [31:0] read_data_1_or_pc_w;
 
+
 /**Multiplexer MUX_PC_OR_RS1_FOR_PCSUM**/
 wire [31:0] pc_sum_w;
 
@@ -132,7 +132,13 @@ wire reg_write_ex_w;
 wire mem_to_reg_ex_w;
 wire mem_write_ex_w;
 wire mem_read_ex_w;
+wire [4:0] read_register_1_ex_w;
+wire [4:0] read_register_2_ex_w;
 wire [4:0] write_register_ex_w;
+
+/**Forwarding Unit**/
+wire [1:0] src1_w;
+wire [1:0] src2_w;
 
 //****************** MEM STAGE *************************************/ 
 //******************************************************************/
@@ -171,26 +177,41 @@ wire [4:0] write_register_wb_w;
 /**Multiplexer MUX_DATA_OR_ALU_RESULT_FOR_REGISTER**/
 wire [31:0] read_data_or_alu_result_w;
 
-//***********Modulos de inicio**************************************/ 
+//***********Core Risc V********************************************/
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
-Control
-CONTROL_UNIT
+
+
+//******** Etapa de IF *********************************************/
+//******************************************************************/
+//******************************************************************/
+
+Adder_32_Bits
+PC_PLUS_4
 (
-	/****/
-	.OP_i(instruction_id_w[6:0]),
-	/** outputus**/
-	.ALU_Op_o(alu_op_w),
-	.ALU_Src1_o(alu_src1_w),
-	.ALU_Src2_o(alu_src2_w),
-	.Reg_Write_o(reg_write_w),
-	.Mem_to_Reg_o(mem_to_reg_w),
-	.Mem_Read_o(mem_read_w),
-	.Mem_Write_o(mem_write_w),
-	.Jalr_o(jalr_w)
+	.Data0(pc_w),
+	.Data1(4),
+	
+	.Result(pc_plus_4_w)
+);
+
+
+/** Multiplexor de saltos **/
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+MUX_PC4_OR_IMM_FOR_NEXTPC
+(
+	.Selector_i(branch_mem_w),
+	.Mux_Data_0_i(pc_plus_4_w),
+	.Mux_Data_1_i(pc_branch_mem_w),
+	
+	.Mux_Output_o(pc_next_w)
+
 );
 
 PC_Register
@@ -213,83 +234,21 @@ PROGRAM_MEMORY
 	.Instruction_o(instruction_bus_w)
 );
 
-//********Modulos de salto en Program Counter***********************/
+//*********** Etapa ID *********************************************/
 //******************************************************************/
 //******************************************************************/
-//******************************************************************/
-//******************************************************************/
-//******************************************************************/
-
-/** Multiplexor para salto de instruccion JALR **/
-Multiplexer_2_to_1
-#(
-	.NBits(32)
-)
-MUX_PC_OR_RS1_FOR_SUMPC
+/** Registro IF/ID **/
+Register_IF_ID
+REGISTER_IF_ID_UNIT
 (
-	.Selector_i(jalr_id_ex_w),
-	.Mux_Data_0_i(pc_id_ex_w),
-	.Mux_Data_1_i(read_data_1_id_ex_w),
-	
-	.Mux_Output_o(pc_sum_w)
+	.clk(clk_w),
+	.reset(reset),
+	.pc_if(pc_w),
+	.instruction_if(instruction_bus_w),
 
+	.pc_id_o(pc_id_w),
+	.instruction_id_o(instruction_id_w)
 );
-
-
-Adder_32_Bits
-PC_PLUS_4
-(
-	.Data0(pc_w),
-	.Data1(4),
-	
-	.Result(pc_plus_4_w)
-);
-
- 
-/** Desplazamiento de Inmediato **/
-Shift_left_1
-#(
-	.N(32)
-)
-SHIFT_INMMEDIATE_UNIT
-(
-	.Imm_i(immediate_id_ex_w),
-	.Alu_Op_i(alu_op_id_ex_w),
-	.shift_value_o(shift_value_w)
-);
-
-/** Suma de PC para saltos **/
-Adder_32_Bits
-PC_PLUS_IMM
-(
-	.Data0(pc_sum_w),
-	.Data1(shift_value_w),
-	
-	.Result(pc_plus_imm_w)
-);
-
-/** Multiplexor de saltos **/
-Multiplexer_2_to_1
-#(
-	.NBits(32)
-)
-MUX_PC4_OR_IMM_FOR_NEXTPC
-(
-	.Selector_i(branch_mem_w),
-	.Mux_Data_0_i(pc_plus_4_w),
-	.Mux_Data_1_i(pc_branch_mem_w),
-	
-	.Mux_Output_o(pc_next_w)
-
-);
-
-
-//***********Modulos de Operaciones*********************************/
-//******************************************************************/
-//******************************************************************/
-//******************************************************************/
-//******************************************************************/
-//******************************************************************/
 
 Register_File
 REGISTER_FILE_UNIT
@@ -306,6 +265,21 @@ REGISTER_FILE_UNIT
 
 );
 
+Control
+CONTROL_UNIT
+(
+	/****/
+	.OP_i(instruction_id_w[6:0]),
+	/** outputus**/
+	.ALU_Op_o(alu_op_w),
+	.ALU_Src1_o(alu_src1_w),
+	.ALU_Src2_o(alu_src2_w),
+	.Reg_Write_o(reg_write_w),
+	.Mem_to_Reg_o(mem_to_reg_w),
+	.Mem_Read_o(mem_read_w),
+	.Mem_Write_o(mem_write_w),
+	.Jalr_o(jalr_w)
+);
 
 Immediate_Unit
 IMM_UNIT
@@ -314,78 +288,10 @@ IMM_UNIT
    .Immediate_o(inmmediate_data_w)
 );
 
-
-/** Multiplexor de Rs2 o Imm (shift unit conectado) **/
-Multiplexer_2_to_1
-#(
-	.NBits(32)
-)
-MUX_DATA_OR_IMM_FOR_ALU
-(
-	.Selector_i(alu_src2_id_ex_w),
-	.Mux_Data_0_i(read_data_2_id_ex_w),
-	.Mux_Data_1_i(shift_value_w),
-	
-	.Mux_Output_o(read_data_2_or_imm_w)
-
-);
-Multiplexer_2_to_1
-#(
-	.NBits(32)
-)
-
-/** Multiplexor de PC o Rs1 para instrucciones de rd = pc ... **/
-MUX_DATA_OR_PC_FOR_ALU
-(
-	.Selector_i(alu_src1_id_ex_w),
-	.Mux_Data_0_i(read_data_1_id_ex_w),
-	.Mux_Data_1_i(pc_id_ex_w),
-	
-	.Mux_Output_o(read_data_1_or_pc_w)
-
-);
-
-ALU_Control
-ALU_CONTROL_UNIT
-(
-	.funct7_i(funct7_id_ex_w),
-	.funct7_ext_i(funct7_ext_id_ex_w),
-	.ALU_Op_i(alu_op_id_ex_w),
-	.funct3_i(funct3_id_ex_w),
-	.ALU_Operation_o(alu_operation_w)
-
-);
-
-
-
-ALU
-ALU_UNIT(
-
-	.ALU_Operation_i(alu_operation_w),
-	.A_i(read_data_1_or_pc_w),
-	.B_i(read_data_2_or_imm_w),
-	.Zero_o(zero_w),
-	.Branch_o(branch_w),
-	.ALU_Result_o(alu_result_w)
-);
-//*********** Registro IF/ID ***************************************/
+//*********** Etapa EX *********************************************/
 //******************************************************************/
 //******************************************************************/
-Register_IF_ID
-REGISTER_IF_ID_UNIT
-(
-	.clk(clk_w),
-	.reset(reset),
-	.pc_if(pc_w),
-	.instruction_if(instruction_bus_w),
-
-	.pc_id_o(pc_id_w),
-	.instruction_id_o(instruction_id_w)
-);
-
-//*********** Registro ID/EX ***************************************/
-//******************************************************************/
-//******************************************************************/
+/** Registro ID/EX **/
 Register_ID_EX
 REGISTER_ID_EX_UNIT
 (
@@ -404,6 +310,8 @@ REGISTER_ID_EX_UNIT
 	.read_data_1_id(read_data_1_w),
 	.read_data_2_id(read_data_2_w),
 	.immediate_id(inmmediate_data_w),
+	.read_register_1_id(instruction_id_w[19:15]),
+	.read_register_2_id(instruction_id_w[24:20]),
 	.write_register_id(instruction_id_w[11:7]),
 	.funct3_id(instruction_id_w[14:12]),
 	.funct7_id(instruction_id_w[30]),
@@ -421,15 +329,132 @@ REGISTER_ID_EX_UNIT
 	.read_data_1_ex_o(read_data_1_id_ex_w),
 	.read_data_2_ex_o(read_data_2_id_ex_w),
 	.immediate_ex_o(immediate_id_ex_w),
+	.read_register_1_ex_o(read_register_1_ex_w),
+	.read_register_2_ex_o(read_register_2_ex_w),
 	.write_register_ex_o(write_register_id_ex_w),
 	.funct3_ex_o(funct3_id_ex_w),
 	.funct7_ex_o(funct7_id_ex_w),
 	.funct7_ext_ex_o(funct7_ext_id_ex_w)
 );
 
+
+/** Suma de PC para saltos **/
+Adder_32_Bits
+PC_PLUS_IMM
+(
+	.Data0(pc_sum_w),
+	.Data1(shift_value_w),
+	
+	.Result(pc_plus_imm_w)
+);
+
+/** Multiplexor para salto de instruccion JALR **/
+Multiplexer_2_to_1
+#(
+	.NBits(32)
+)
+MUX_PC_OR_RS1_FOR_SUMPC
+(
+	.Selector_i(jalr_id_ex_w),
+	.Mux_Data_0_i(pc_id_ex_w),
+	.Mux_Data_1_i(read_data_1_id_ex_w),
+	
+	.Mux_Output_o(pc_sum_w)
+
+);
+
+
+/** Desplazamiento de Inmediato **/
+Shift_left_1
+#(
+	.N(32)
+)
+SHIFT_INMMEDIATE_UNIT
+(
+	.Imm_i(immediate_id_ex_w),
+	.Alu_Op_i(alu_op_id_ex_w),
+	.shift_value_o(shift_value_w)
+);
+
+ALU_Control
+ALU_CONTROL_UNIT
+(
+	.funct7_i(funct7_id_ex_w),
+	.funct7_ext_i(funct7_ext_id_ex_w),
+	.ALU_Op_i(alu_op_id_ex_w),
+	.funct3_i(funct3_id_ex_w),
+	.ALU_Operation_o(alu_operation_w)
+
+);
+
+
+/** Multiplexor de Rs2**/
+Multiplexer_4_to_1
+#(
+	.NBits(32)
+)
+MUX_DATA_2
+(
+	.Selector_i(src2_w),
+	.Mux_Data_0_i(read_data_2_id_ex_w),
+	.Mux_Data_1_i(shift_value_w),
+	.Mux_Data_2_i(alu_result_mem_w),
+	.Mux_Data_3_i(read_data_or_alu_result_w),
+	
+	.Mux_Output_o(read_data_2_or_imm_w)
+
+);
+
+
+Multiplexer_4_to_1
+#(
+	.NBits(32)
+)
+
+/** Multiplexor de Rs1 **/
+MUX_DATA_1
+(
+	.Selector_i(src1_w),
+	.Mux_Data_0_i(read_data_1_id_ex_w),
+	.Mux_Data_1_i(pc_id_ex_w),
+	.Mux_Data_2_i(alu_result_mem_w),
+	.Mux_Data_3_i(read_data_or_alu_result_w),
+	
+	.Mux_Output_o(read_data_1_or_pc_w)
+
+);
+
+ALU
+ALU_UNIT(
+
+	.ALU_Operation_i(alu_operation_w),
+	.A_i(read_data_1_or_pc_w),
+	.B_i(read_data_2_or_imm_w),
+	.Zero_o(zero_w),
+	.Branch_o(branch_w),
+	.ALU_Result_o(alu_result_w)
+);
+
+Forwarding_Unit
+FORWARDING_UNIT(
+	.clk(clk_w),
+	.reset(reset),
+	.rd_MEM(write_register_mem_w),
+	.rd_WB(write_register_ex_w),
+	.rs1(read_register_1_ex_w),
+	.rs2(read_register_2_ex_w),
+	.alusrc1(alu_src1_id_ex_w),
+	.alusrc2(alu_src2_id_ex_w),
+	.reg_write_MEM(reg_write_mem_w),
+	.reg_write_WB(reg_write_wb_w),
+	.src1(src1_w),
+	.src2(src2_w)
+);
+
 //*********** Etapa MEM *********************************************/
 //******************************************************************/
 //******************************************************************/
+/** Registro EX/MEM **/
 Register_EX_MEM
 REGISTER_MEM_UNIT
 (
@@ -527,7 +552,7 @@ GPIO_UNIT
 	.we(we_w),                    
 
 	.gpio_port_out(gpio_port_out),
-	.gpio_in(gpio_port_in_w),
+	.gpio_in(gpio_port_in_w)
 );
 
 /** Unidad de control GPIO y memoria **/
@@ -565,14 +590,22 @@ MUX_MEMORY_OR_GPIO
 //******************************************************************/
 //******************************************************************/
 //******************************************************************/
+
+/* 
 clock_pll	
 clock_pll_inst 
 (
 	.inclk0 (clk),
 	.c0 (clk_pll_w)
 );
+*/
 
-
+clock_pll_10M	
+clock_pll_10M_inst 
+(
+	.inclk0 (clk),
+	.c0 (clk_pll_w)
+);
 
 Clock_Divider
 CLOCK_DIVIDER
@@ -582,6 +615,7 @@ CLOCK_DIVIDER
 
 	.clk_o(clk_w) 
 );
+
 
 assign led = clk_w;
 
