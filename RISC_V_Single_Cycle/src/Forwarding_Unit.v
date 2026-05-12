@@ -12,9 +12,6 @@
 
 module Forwarding_Unit
 (
-	input clk,
-	input reset,
-	
 	// registros de entrada
 	input [4:0] rd_MEM,
 	input [4:0] rd_WB,

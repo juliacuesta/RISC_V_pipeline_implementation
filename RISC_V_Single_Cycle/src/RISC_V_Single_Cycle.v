@@ -105,7 +105,7 @@ wire [31:0] instruction_bus_w;
 wire [31:0] pc_id_w;
 wire [31:0] instruction_id_w;
 
-//****************** ID/EX STAGE ***********************************/
+//****************** ID STAGE ***********************************/
 //******************************************************************/
 
 /**ID/EX Register**/
@@ -125,6 +125,12 @@ wire [4:0] write_register_id_ex_w;
 wire [2:0] funct3_id_ex_w;
 wire funct7_id_ex_w;
 wire funct7_ext_id_ex_w;
+
+/**Hazard_Control_Unit**/
+wire stall_w;
+
+/**Multiplexer MUX_CONTROL_OR_0**/
+wire [9:0] control_id_w;
 
 //****************** EX STAGE *************************************/ 
 //******************************************************************/
@@ -219,6 +225,7 @@ PROGRAM_COUNTER
 (
 	.clk(clk),
 	.reset(reset),
+	.stall(stall_w),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
 );
@@ -242,7 +249,7 @@ Register_IF_ID
 REGISTER_IF_ID_UNIT
 (
 	.clk(clk),
-	.reset(reset),
+	.reset(reset | stall_w),
 	.pc_if(pc_w),
 	.instruction_if(instruction_bus_w),
 
@@ -265,6 +272,22 @@ REGISTER_FILE_UNIT
 
 );
 
+Immediate_Unit
+IMM_UNIT
+(  .op_i(instruction_id_w[6:0]),
+   .Instruction_bus_i(instruction_id_w),
+   .Immediate_o(inmmediate_data_w)
+);
+
+Hazard_Control_Unit
+HAZARD_CONTROL
+(
+	.rd_EX(write_register_id_ex_w),
+	.rs1(instruction_id_w[19:15]),
+	.rs2(instruction_id_w[24:20]),
+	.mem_read_EX(mem_read_id_ex_w),
+	.stall(stall_w)
+);
 Control
 CONTROL_UNIT
 (
@@ -281,11 +304,19 @@ CONTROL_UNIT
 	.Jalr_o(jalr_w)
 );
 
-Immediate_Unit
-IMM_UNIT
-(  .op_i(instruction_id_w[6:0]),
-   .Instruction_bus_i(instruction_id_w),
-   .Immediate_o(inmmediate_data_w)
+/** Multiplexor control de señales **/
+Multiplexer_2_to_1
+#(
+	.NBits(10)
+)
+MUX_CONTROL_OR_0
+(
+	.Selector_i(stall_w),
+	.Mux_Data_0_i({reg_write_w, mem_to_reg_w, mem_write_w, mem_read_w, alu_src1_w, alu_src2_w, jalr_w, alu_op_w}),
+	.Mux_Data_1_i(10'b0000000000),
+	
+	.Mux_Output_o(control_id_w)
+
 );
 
 //*********** Etapa EX *********************************************/
@@ -298,14 +329,14 @@ REGISTER_ID_EX_UNIT
 	.clk(clk),
 	.reset(reset),
 
-	.reg_write_id(reg_write_w),
-	.mem_to_reg_id(mem_to_reg_w),
-	.mem_write_id(mem_write_w),
-	.mem_read_id(mem_read_w),
-	.alu_src1_id(alu_src1_w),
-	.alu_src2_id(alu_src2_w),
-	.jalr_id(jalr_w),
-	.alu_op_id(alu_op_w),
+	.reg_write_id(control_id_w[0]),
+	.mem_to_reg_id(control_id_w[1]),
+	.mem_write_id(control_id_w[2]),
+	.mem_read_id(control_id_w[3]),
+	.alu_src1_id(control_id_w[4]),
+	.alu_src2_id(control_id_w[5]),
+	.jalr_id(control_id_w[6]),
+	.alu_op_id(control_id_w[9:7]),
 	.pc_id(pc_id_w),
 	.read_data_1_id(read_data_1_w),
 	.read_data_2_id(read_data_2_w),
@@ -437,8 +468,6 @@ ALU_UNIT(
 
 Forwarding_Unit
 FORWARDING_UNIT(
-	.clk(clk),
-	.reset(reset),
 	.rd_MEM(write_register_mem_w),
 	.rd_WB(write_register_wb_w),
 	.rs1(read_register_1_ex_w),

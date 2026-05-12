@@ -19,6 +19,7 @@ module PC_Register
 (
 	input clk,
 	input reset,
+	input stall,
 	input  [N-1:0] Next_PC,
 	
 	
@@ -28,8 +29,11 @@ module PC_Register
 always@(negedge reset or posedge clk) begin
 	if(reset==0)
 		PC_Value <= 32'h400000;	// Inicializacion en 0x400000
-	else	
-		PC_Value<= Next_PC;
+	else
+		if(stall)
+			PC_Value <= PC_Value;
+		else
+			PC_Value <= Next_PC;
 end
 
 endmodule
