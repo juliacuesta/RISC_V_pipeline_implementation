@@ -241,7 +241,7 @@ PROGRAM_MEMORY
 Register_IF_ID
 REGISTER_IF_ID_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.pc_if(pc_w),
 	.instruction_if(instruction_bus_w),
@@ -295,7 +295,7 @@ IMM_UNIT
 Register_ID_EX
 REGISTER_ID_EX_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 
 	.reg_write_id(reg_write_w),
@@ -437,10 +437,10 @@ ALU_UNIT(
 
 Forwarding_Unit
 FORWARDING_UNIT(
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.rd_MEM(write_register_mem_w),
-	.rd_WB(write_register_ex_w),
+	.rd_WB(write_register_wb_w),
 	.rs1(read_register_1_ex_w),
 	.rs2(read_register_2_ex_w),
 	.alusrc1(alu_src1_id_ex_w),
@@ -458,7 +458,7 @@ FORWARDING_UNIT(
 Register_EX_MEM
 REGISTER_MEM_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	
 	.reg_write_ex(reg_write_id_ex_w),
@@ -490,7 +490,7 @@ REGISTER_MEM_UNIT
 Register_MEM_WB
 REGISTER_MEM_WB_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.reg_write_mem(reg_write_mem_w),
 	.mem_to_reg_mem(mem_to_reg_mem_w),
@@ -545,7 +545,7 @@ DATA_MEMORY
 GPIO
 GPIO_UNIT
 (
-	.clk(clk_w),
+	.clk(clk),
 	.reset(reset),
 	.gpio_port_in(gpio_port_in),  
 	.data_in(read_data_2_mem_w[4:0]), 
@@ -599,7 +599,7 @@ clock_pll_inst
 	.c0 (clk_pll_w)
 );
 */
-
+/*
 clock_pll_10M	
 clock_pll_10M_inst 
 (
@@ -615,7 +615,7 @@ CLOCK_DIVIDER
 
 	.clk_o(clk_w) 
 );
-
+*/
 
 assign led = clk_w;
 
