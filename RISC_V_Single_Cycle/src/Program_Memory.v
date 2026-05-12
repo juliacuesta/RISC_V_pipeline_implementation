@@ -31,7 +31,7 @@ assign real_address = {2'b0, Address_i[16:2]};
 
 	initial
 	begin
-		$readmemh("../assembly_code/text_memoryh.dat", rom);
+		$readmemh("../assembly_code/text_flush.dat", rom);
 	end
 
 	always @ (real_address)

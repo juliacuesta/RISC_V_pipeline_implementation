@@ -7,6 +7,7 @@ module Register_ID_EX
 (
 	input clk,
 	input reset,
+	input flush,
 
 	// Control inputs
 	input reg_write_id,

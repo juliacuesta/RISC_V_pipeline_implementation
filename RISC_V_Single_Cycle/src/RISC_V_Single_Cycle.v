@@ -198,7 +198,7 @@ PROGRAM_COUNTER
 (
 	.clk(clk),
 	.reset(reset),
-	.stall(stall_w),
+	.stall(stall_w | branch_mem_w),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
 );
@@ -219,9 +219,8 @@ Register_IF_ID
 REGISTER_IF_ID_UNIT
 (
 	.clk(clk),
-	.reset(reset),
+	.reset(reset | branch_mem_w),
 	.stall(stall_w),           // Congela IF/ID cuando hay stall por LW
-	.flush(branch_mem_w),      // Limpia IF/ID cuando se toma un branch en MEM
 	.pc_if(pc_w),
 	.instruction_if(instruction_bus_w),
 	.pc_id_o(pc_id_w),
@@ -294,8 +293,7 @@ Register_ID_EX
 REGISTER_ID_EX_UNIT
 (
 	.clk(clk),
-	.reset(reset),
-	.flush(branch_mem_w),      // Limpia ID/EX cuando se toma un branch en MEM
+	.reset(reset | branch_mem_w),
 
 	.reg_write_id(control_id_w[9]),
 	.mem_to_reg_id(control_id_w[8]),
@@ -431,8 +429,7 @@ Register_EX_MEM
 REGISTER_MEM_UNIT
 (
 	.clk(clk),
-	.reset(reset),
-	.flush(branch_mem_w),      // Limpia EX/MEM cuando se toma un branch
+	.reset(reset | branch_mem_w),
 
 	.reg_write_ex(reg_write_id_ex_w),
 	.mem_to_reg_ex(mem_to_reg_id_ex_w),
@@ -521,6 +518,7 @@ GPIO_UNIT
 );
 
 // UART: conectada a GPIO[0] del FPGA (PIN_V10)
+/*
 uart
 UART_UNIT
 (
@@ -534,7 +532,7 @@ UART_UNIT
 	.uart_txd(uart_tx),
 	.uart_rxd(1'b1)          // RX no se usa en esta practica, se fija en idle
 );
-
+*/
 // Decoder: decodifica direcciones y genera señales para GPIO y UART
 Decoder_Memory_GPIO
 DECODER_UNIT
@@ -573,7 +571,7 @@ MUX_READ_SOURCE
 //******************************************************************/
 // RELOJ
 //******************************************************************/
-
+/*
 // PLL a 10 MHz para sintesis en FPGA DE10-Lite
 clock_pll_10M
 clock_pll_10M_inst
@@ -581,7 +579,7 @@ clock_pll_10M_inst
 	.inclk0(clk),
 	.c0(clk_pll_w)
 );
-
+*/
 assign led = clk_pll_w; // Debug: ver clock en LED
 
 endmodule

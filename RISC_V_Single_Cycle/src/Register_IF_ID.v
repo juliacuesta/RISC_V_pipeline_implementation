@@ -7,6 +7,7 @@ module Register_IF_ID
 (
 	input clk,
 	input reset,
+	input stall,
 
 	// Data inputs
 	input [31:0] pc_if,
@@ -23,8 +24,13 @@ always@(posedge clk or negedge reset) begin
 		pc_id_o <= 32'b0;
 		instruction_id_o <= 32'b0;
 	end else begin
-		pc_id_o <= pc_if;
-		instruction_id_o <= instruction_if;
+		if(stall) begin
+			pc_id_o <= pc_id_o;
+			instruction_id_o <= instruction_id_o;
+		end else begin
+			pc_id_o <= pc_if;
+			instruction_id_o <= instruction_if;
+		end
 	end
 
 end
