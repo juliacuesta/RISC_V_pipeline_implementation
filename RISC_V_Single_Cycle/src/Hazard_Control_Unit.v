@@ -26,7 +26,7 @@ module Hazard_Control_Unit
 	output reg stall
 );
 
-//control para scr 1
+
 always @(mem_read_EX,rs1,rs2,rd_EX) begin
 	if(mem_read_EX && (rd_EX == rs1 || rd_EX == rs2))begin
 		stall = 1'b1;
