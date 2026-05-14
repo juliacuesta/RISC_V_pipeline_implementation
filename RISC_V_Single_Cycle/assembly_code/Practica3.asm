@@ -1,7 +1,18 @@
 .text
 
 MAIN:
-	addi a2, zero, 3  	# Valor del factorial (n)
+	# Inicializar programa en FPGA
+	lui  s0, 0x10010
+
+	lw t1, 32(s0)		# address 0x10010020 switch en GPIO
+	
+	andi s1, t1, 0x80	# Enmascarar switch para iniciar programa 
+	andi a2, t1, 0X7F	# Enmascarar switches en GPIO para Valor Factorial (n)
+
+	beq s1, zero, MAIN   	# if (s1==0) Salir Programa (No hay switch activado)
+
+
+	addi sp, s0, 512  	# Inicializar sp para simulacion
 	jal FACTORIAL 	  	# Llamada a funcion
 	jal EXIT	  	# Salida de Programa
 
@@ -24,6 +35,7 @@ LOOP:
 	addi sp, sp, 8 		# Restaurar Stack Pointer
 	
 	mul a0, a2, a0 		# n*Factorial(n-1)
-	jal ra 			# Retorno funcion 
+	jalr ra 			# Retorno funcion 
 
+EXIT:
 

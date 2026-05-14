@@ -16,8 +16,8 @@ module RISC_V_Single_Cycle_TB();
 reg clk_tb=0;
 reg reset_tb=0;
 // Se agregar entrada y salida de GPIO
-reg gpio_port_in_tb=0;
-wire [4:0] gpio_port_out_tb;
+reg [7:0] gpio_port_in_tb=0;
+wire [7:0] gpio_port_out_tb;
   
   
   
@@ -35,7 +35,8 @@ DUV
 initial begin // reset generator
 	
 	#5 reset_tb = 1;
-		gpio_port_in_tb=1'b1;
+		// 		  Bandera_Factorial
+		gpio_port_in_tb=8'b1_0000011;
 	
 end
 
