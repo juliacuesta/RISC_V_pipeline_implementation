@@ -219,8 +219,9 @@ Register_IF_ID
 REGISTER_IF_ID_UNIT
 (
 	.clk(clk),
-	.reset(reset | branch_mem_w),
+	.reset(reset),
 	.stall(stall_w),           // Congela IF/ID cuando hay stall por LW
+	.flush(branch_mem_w),
 	.pc_if(pc_w),
 	.instruction_if(instruction_bus_w),
 	.pc_id_o(pc_id_w),
@@ -293,8 +294,8 @@ Register_ID_EX
 REGISTER_ID_EX_UNIT
 (
 	.clk(clk),
-	.reset(reset | branch_mem_w),
-
+	.reset(reset),
+	.flush(branch_mem_w),
 	.reg_write_id(control_id_w[9]),
 	.mem_to_reg_id(control_id_w[8]),
 	.mem_write_id(control_id_w[7]),
@@ -429,8 +430,8 @@ Register_EX_MEM
 REGISTER_MEM_UNIT
 (
 	.clk(clk),
-	.reset(reset | branch_mem_w),
-
+	.reset(reset),
+	.flush(branch_mem_w),
 	.reg_write_ex(reg_write_id_ex_w),
 	.mem_to_reg_ex(mem_to_reg_id_ex_w),
 	.mem_write_ex(mem_write_id_ex_w),

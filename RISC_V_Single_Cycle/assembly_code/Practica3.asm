@@ -2,11 +2,12 @@
 
 MAIN:
 	# Inicializar programa en FPGA
-	lui  s0, 0x10010
+	lui  s0, 0x10011
 
-	lw t1, 32(s0)		# address 0x10010020 switch en GPIO
+	lw t1, 32(s0)		# address 0x10011020 switch en GPIO
 	
 	andi s1, t1, 0x80	# Enmascarar switch para iniciar programa 
+	addi zero,zero,0 	# Nop - Evita Hazard estructural en Register File
 	andi a2, t1, 0X7F	# Enmascarar switches en GPIO para Valor Factorial (n)
 
 	beq s1, zero, MAIN   	# if (s1==0) Salir Programa (No hay switch activado)
