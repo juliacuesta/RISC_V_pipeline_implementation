@@ -200,7 +200,7 @@ MUX_PC4_OR_IMM_FOR_NEXTPC
 PC_Register
 PROGRAM_COUNTER
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.stall(stall_w),
 	.Next_PC(pc_next_w),
@@ -233,7 +233,7 @@ MUX_INSTRUCTION_OR_0
 Register_IF_ID
 REGISTER_IF_ID_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.stall(stall_w),           // Congela IF/ID cuando hay stall por LW
 	.pc_if(pc_w),
@@ -245,7 +245,7 @@ REGISTER_IF_ID_UNIT
 Register_File
 REGISTER_FILE_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.Reg_Write_i(reg_write_wb_w),
 	.Write_Register_i(write_register_wb_w),
@@ -307,7 +307,7 @@ MUX_CONTROL_OR_0
 Register_ID_EX
 REGISTER_ID_EX_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.reg_write_id(control_id_w[9]),
 	.mem_to_reg_id(control_id_w[8]),
@@ -466,7 +466,7 @@ MUX_CONTROL_EX_OR_0
 Register_EX_MEM
 REGISTER_MEM_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.reg_write_ex(control_ex_w[3]),
 	.mem_to_reg_ex(control_ex_w[2]),
@@ -496,7 +496,7 @@ REGISTER_MEM_UNIT
 Register_MEM_WB
 REGISTER_MEM_WB_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.reg_write_mem(reg_write_mem_w),
 	.mem_to_reg_mem(mem_to_reg_mem_w),
@@ -532,7 +532,7 @@ Data_Memory
 )
 DATA_MEMORY
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.Mem_Write_i(mem_write_mem_w),
 	.Mem_Read_i(mem_read_mem_w),
 	.Write_Data_i(read_data_2_mem_w),
@@ -544,7 +544,7 @@ DATA_MEMORY
 GPIO
 GPIO_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.gpio_port_in(gpio_port_in),      // 8 bits: SW0-SW7
 	.data_in(read_data_2_mem_w[7:0]), // 8 bits hacia LEDs
@@ -555,11 +555,10 @@ GPIO_UNIT
 );
 
 // UART: conectada a GPIO[0] del FPGA (PIN_V10)
-/*
 uart
 UART_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.rst_n(reset),           // reset activo en bajo (igual que el sistema)
 	.we(we_uart_w),
 	.re(re_uart_w),
@@ -569,12 +568,12 @@ UART_UNIT
 	.uart_txd(uart_tx),
 	.uart_rxd(1'b1)          // RX no se usa en esta practica, se fija en idle
 );
-*/
+
 // Decoder: decodifica direcciones y genera señales para GPIO y UART
 Decoder_Memory_GPIO
 DECODER_UNIT
 (
-	.clk(clk),
+	.clk(clk_pll_w),
 	.reset(reset),
 	.Address_in(alu_result_mem_w),
 	.mem_write(mem_write_mem_w),
@@ -608,7 +607,7 @@ MUX_READ_SOURCE
 //******************************************************************/
 // RELOJ
 //******************************************************************/
-/*
+
 // PLL a 10 MHz para sintesis en FPGA DE10-Lite
 clock_pll_10M
 clock_pll_10M_inst
@@ -616,7 +615,7 @@ clock_pll_10M_inst
 	.inclk0(clk),
 	.c0(clk_pll_w)
 );
-*/
+
 assign led = clk_pll_w; // Debug: ver clock en LED
 
 endmodule
