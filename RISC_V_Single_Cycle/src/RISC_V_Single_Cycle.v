@@ -117,7 +117,9 @@ wire        funct7_ext_id_ex_w;
 wire        stall_w;
 
 /**Control MUX**/
+wire [31:0] control_if_w;
 wire [9:0]  control_id_w;
+wire [3:0]  control_ex_w;
 
 //********* EX *****************************************************/
 wire        reg_write_ex_w;
@@ -127,10 +129,12 @@ wire        mem_read_ex_w;
 wire [4:0]  read_register_1_ex_w;
 wire [4:0]  read_register_2_ex_w;
 wire [4:0]  write_register_ex_w;
+wire [31:0] read_data_2_ex_w;
 
 /**Forwarding**/
 wire [1:0]  src1_w;
 wire [1:0]  src2_w;
+wire [1:0]  src3_w;
 
 //********* MEM ****************************************************/
 wire        reg_write_mem_w;
@@ -198,7 +202,7 @@ PROGRAM_COUNTER
 (
 	.clk(clk),
 	.reset(reset),
-	.stall(stall_w | branch_mem_w),
+	.stall(stall_w),
 	.Next_PC(pc_next_w),
 	.PC_Value(pc_w)
 );
@@ -211,6 +215,17 @@ PROGRAM_MEMORY
 	.Instruction_o(instruction_bus_w)
 );
 
+Multiplexer_2_to_1
+#(.NBits(32))
+MUX_INSTRUCTION_OR_0
+(
+	.Selector_i(branch_mem_w),
+	.Mux_Data_0_i(instruction_bus_w),
+	.Mux_Data_1_i(32'b0),
+	.Mux_Output_o(control_if_w)
+);
+
+
 //******************************************************************/
 // ETAPA ID
 //******************************************************************/
@@ -220,9 +235,9 @@ REGISTER_IF_ID_UNIT
 (
 	.clk(clk),
 	.reset(reset),
-	.stall(stall_w | branch_mem_w),           // Congela IF/ID cuando hay stall por LW
+	.stall(stall_w),           // Congela IF/ID cuando hay stall por LW
 	.pc_if(pc_w),
-	.instruction_if(instruction_bus_w),
+	.instruction_if(control_if_w),
 	.pc_id_o(pc_id_w),
 	.instruction_id_o(instruction_id_w)
 );
@@ -293,8 +308,7 @@ Register_ID_EX
 REGISTER_ID_EX_UNIT
 (
 	.clk(clk),
-	.reset(reset | !branch_mem_w),
-
+	.reset(reset),
 	.reg_write_id(control_id_w[9]),
 	.mem_to_reg_id(control_id_w[8]),
 	.mem_write_id(control_id_w[7]),
@@ -395,6 +409,18 @@ MUX_DATA_1
 	.Mux_Output_o(read_data_1_or_pc_w)
 );
 
+Multiplexer_4_to_1
+#(.NBits(32))
+MUX_WRITE_DATA
+(
+	.Selector_i(src3_w),
+	.Mux_Data_0_i(read_data_2_id_ex_w),
+	.Mux_Data_1_i(alu_result_mem_w),
+	.Mux_Data_2_i(read_data_or_alu_result_w),
+	.Mux_Data_3_i(32'b0),
+	.Mux_Output_o(read_data_2_ex_w)
+);
+
 ALU
 ALU_UNIT
 (
@@ -418,7 +444,19 @@ FORWARDING_UNIT
 	.reg_write_MEM(reg_write_mem_w),
 	.reg_write_WB(reg_write_wb_w),
 	.src1(src1_w),
-	.src2(src2_w)
+	.src2(src2_w),
+	.src3(src3_w)
+);
+
+Multiplexer_2_to_1
+#(.NBits(4))
+MUX_CONTROL_EX_OR_0
+(
+	.Selector_i(branch_mem_w),
+	.Mux_Data_0_i({reg_write_id_ex_w, mem_to_reg_id_ex_w, 
+						mem_write_id_ex_w, mem_read_id_ex_w}),
+	.Mux_Data_1_i(4'b0000),
+	.Mux_Output_o(control_ex_w)
 );
 
 //******************************************************************/
@@ -430,13 +468,13 @@ REGISTER_MEM_UNIT
 (
 	.clk(clk),
 	.reset(reset),
-	.reg_write_ex(reg_write_id_ex_w),
-	.mem_to_reg_ex(mem_to_reg_id_ex_w),
-	.mem_write_ex(mem_write_id_ex_w),
-	.mem_read_ex(mem_read_id_ex_w),
+	.reg_write_ex(control_ex_w[3]),
+	.mem_to_reg_ex(control_ex_w[2]),
+	.mem_write_ex(control_ex_w[1]),
+	.mem_read_ex(control_ex_w[0]),
 	.branch_ex(branch_w),
 	.pc_branch_ex(pc_plus_imm_w),
-	.read_data_2_ex(read_data_2_or_imm_w),
+	.read_data_2_ex(read_data_2_ex_w),
 	.alu_result_ex(alu_result_w),
 	.write_register_ex(write_register_id_ex_w),
 
@@ -490,7 +528,7 @@ MUX_MEMORY_OR_ALU_FOR_REGISTERFILE
 Data_Memory
 #(
 	.DATA_WIDTH(32),
-	.MEMORY_DEPTH(1024)
+	.MEMORY_DEPTH(1060)
 )
 DATA_MEMORY
 (

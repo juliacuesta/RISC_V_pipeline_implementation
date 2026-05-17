@@ -28,19 +28,22 @@ module Forwarding_Unit
 	
 	// salidas 
 	output reg [1:0] src1,
-	output reg [1:0] src2
+	output reg [1:0] src2,
+	output reg [1:0] src3
 );
 
 //control para scr 1
-always @(*) begin 
-	src1 = (alusrc1) ? 2'b01 : 2'b00;	
-	if (reg_write_MEM && rs1 != 0 && rs1 == rd_MEM) begin
+always @(*) begin
+	if(alusrc1) begin
+		src1 = 2'b01;
+	end else if(reg_write_MEM && rs1 != 0 && rs1 == rd_MEM && !alusrc1) begin
 		src1 = 2'b10;
-	end else if (reg_write_WB && rs1 != 0 && rs1 == rd_WB) begin
+	end else if(reg_write_WB && rs1 != 0 && rs1 == rd_WB && !alusrc1) begin
 		src1 = 2'b11;
-	end else begin 
-			src1 = 2'b00;
+	end else begin
+		src1 = 2'b00;
 	end
+
 end
 
 //control para scr 2
@@ -53,6 +56,17 @@ always @(*) begin
 		src2 = 2'b11;
 	end else begin
 		src2 = 2'b00;
+	end
+
+end
+
+always @(*) begin
+	if(reg_write_MEM && rs2 != 0 && rs2 == rd_MEM) begin
+		src3 = 2'b01;
+	end else if(reg_write_WB && rs2 != 0 && rs2 == rd_WB) begin
+		src3 = 2'b10;
+	end else begin
+		src3 = 2'b00;
 	end
 
 end

@@ -7,7 +7,6 @@ module Register_EX_MEM
 (
 	input clk,
 	input reset,
-	input flush,
 
 	// Control inputs
 	input reg_write_ex,
@@ -34,8 +33,8 @@ module Register_EX_MEM
 	output reg [4:0] write_register_mem_o
 );
 
-always@(posedge clk or negedge reset or posedge flush) begin
-	if(reset == 0 || flush) begin
+always@(posedge clk or negedge reset) begin
+	if(reset == 0) begin
 		reg_write_mem_o <= 0;
 		mem_to_reg_mem_o <= 0;
 		mem_write_mem_o <= 0;

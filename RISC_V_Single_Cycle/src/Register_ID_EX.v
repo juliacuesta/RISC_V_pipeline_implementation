@@ -7,7 +7,6 @@ module Register_ID_EX
 (
 	input clk,
 	input reset,
-	input flush,
 
 	// Control inputs
 	input reg_write_id,
@@ -76,26 +75,6 @@ always@(posedge clk or negedge reset ) begin
 		funct7_ex_o <= 0;
 		funct7_ext_ex_o <= 0;
 	end else begin
-	if(flush) begin
-		reg_write_ex_o <= 0;
-		mem_to_reg_ex_o <= 0;
-		mem_write_ex_o <= 0;
-		mem_read_ex_o <= 0;
-		alu_src1_ex_o <= 0;
-		alu_src2_ex_o <= 0;
-		jalr_ex_o <= 0;
-		alu_op_ex_o <= 3'b0;
-		pc_ex_o <= 32'b0;
-		read_data_1_ex_o <= 32'b0;
-		read_data_2_ex_o <= 32'b0;
-		immediate_ex_o <= 32'b0;
-	   read_register_1_ex_o <= 5'b0;
-		read_register_2_ex_o <= 5'b0;
-		write_register_ex_o <= 5'b0;
-		funct3_ex_o <= 3'b0;
-		funct7_ex_o <= 0;
-		funct7_ext_ex_o <= 0;
-	end else begin
 		reg_write_ex_o <= reg_write_id;
 		mem_to_reg_ex_o <= mem_to_reg_id;
 		mem_write_ex_o <= mem_write_id;
@@ -114,7 +93,6 @@ always@(posedge clk or negedge reset ) begin
 		funct3_ex_o <= funct3_id;
 		funct7_ex_o <= funct7_id;
 		funct7_ext_ex_o <= funct7_ext_id;
-	end
 	end
 end
 
