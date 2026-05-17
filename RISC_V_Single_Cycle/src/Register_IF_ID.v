@@ -27,13 +27,13 @@ always@(posedge clk or negedge reset) begin
 	end else begin
 		if(flush) begin
 			pc_id_o <= 32'b0;
-			instruction_id_o <= 32'b0;
+			instruction_id_o <= 32'h00000013;
 		end else if(stall)begin
 			pc_id_o <= pc_id_o;
 			instruction_id_o <= instruction_id_o;
 		end else begin
 			pc_id_o <= pc_if;
-			instruction_id_o <= instruction_id_o;
+			instruction_id_o <= instruction_if;
 		end
 	end
 

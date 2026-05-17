@@ -34,8 +34,8 @@ module Register_EX_MEM
 	output reg [4:0] write_register_mem_o
 );
 
-always@(posedge clk or negedge reset) begin
-	if(reset == 0) begin
+always@(posedge clk or negedge reset or posedge flush) begin
+	if(reset == 0 || flush) begin
 		reg_write_mem_o <= 0;
 		mem_to_reg_mem_o <= 0;
 		mem_write_mem_o <= 0;
@@ -46,17 +46,6 @@ always@(posedge clk or negedge reset) begin
 		alu_result_mem_o <= 32'b0;
 		write_register_mem_o <= 5'b0;
 	end else begin
-		if(flush) begin
-		reg_write_mem_o <= 0;
-		mem_to_reg_mem_o <= 0;
-		mem_write_mem_o <= 0;
-		mem_read_mem_o <= 0;
-		branch_mem_o <= 0;
-		pc_branch_mem_o <= 32'b0;
-		read_data_2_mem_o <= 32'b0;
-		alu_result_mem_o <= 32'b0;
-		write_register_mem_o <= 5'b0;
-		end else begin
 		reg_write_mem_o <= reg_write_ex;
 		mem_to_reg_mem_o <= mem_to_reg_ex;
 		mem_write_mem_o <= mem_write_ex;
@@ -68,6 +57,5 @@ always@(posedge clk or negedge reset) begin
 		write_register_mem_o <= write_register_ex;	
 	end
 end	
-end
 
 endmodule

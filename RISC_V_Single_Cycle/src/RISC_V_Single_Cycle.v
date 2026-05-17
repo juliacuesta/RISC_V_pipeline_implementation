@@ -220,8 +220,7 @@ REGISTER_IF_ID_UNIT
 (
 	.clk(clk),
 	.reset(reset),
-	.stall(stall_w),           // Congela IF/ID cuando hay stall por LW
-	.flush(branch_mem_w),
+	.stall(stall_w | branch_mem_w),           // Congela IF/ID cuando hay stall por LW
 	.pc_if(pc_w),
 	.instruction_if(instruction_bus_w),
 	.pc_id_o(pc_id_w),
@@ -279,7 +278,7 @@ Multiplexer_2_to_1
 #(.NBits(10))
 MUX_CONTROL_OR_0
 (
-	.Selector_i(stall_w),
+	.Selector_i(stall_w | branch_mem_w),
 	.Mux_Data_0_i({reg_write_w, mem_to_reg_w, mem_write_w, mem_read_w,
 	               alu_src1_w, alu_src2_w, jalr_w, alu_op_w}),
 	.Mux_Data_1_i(10'b0000000000),
@@ -294,8 +293,8 @@ Register_ID_EX
 REGISTER_ID_EX_UNIT
 (
 	.clk(clk),
-	.reset(reset),
-	.flush(branch_mem_w),
+	.reset(reset | !branch_mem_w),
+
 	.reg_write_id(control_id_w[9]),
 	.mem_to_reg_id(control_id_w[8]),
 	.mem_write_id(control_id_w[7]),
@@ -431,7 +430,6 @@ REGISTER_MEM_UNIT
 (
 	.clk(clk),
 	.reset(reset),
-	.flush(branch_mem_w),
 	.reg_write_ex(reg_write_id_ex_w),
 	.mem_to_reg_ex(mem_to_reg_id_ex_w),
 	.mem_write_ex(mem_write_id_ex_w),
