@@ -1,11 +1,11 @@
 .text
-
 MAIN:
+
 	# Inicializar programa en FPGA
 	lui  s0, 0x10011
 
 	lw t1, 32(s0)		# address 0x10011020 switch en GPIO	
-	andi s1, t1, 0x80	# Enmascarar switch para iniciar programa
+	andi s1, t1, 0x41	# Enmascarar switch para iniciar programa
 	addi zero,zero,0 	# Nop - Evita Hazard estructural en Register File
 	andi a2, t1, 0X7F	# Enmascarar switches en GPIO para Valor Factorial (n)
 	addi zero,zero,0 	# Nop - Evita Hazard estructural en Register File
@@ -16,17 +16,30 @@ MAIN:
 	jal  ra, FACTORIAL 	# Llamada a funcion
 	addi zero,zero,0 	# Nop - Evita Hazard estructural en Register File
 
-LECTURA_UART:
-	lw t2, 16(s0)		# 0x10011010 Leer Estado Uart
-	andi t2, t2, 1		# Enmascarar Para lectura 
+	#Inicializar UART
+	INICIO_UART:
+	
+		addi t0, zero, 0x03 	 # Guardar line Control 
+		sw   t0, 20(s0)        # Address 0x10011014 LCR
+	
+		addi t0,zero, 0x82 	# Divisor latch LBS
+		sw t0, 24(s0)		# Address 0X10011018 DLL
+	
+		addi t0,zero, 0 	# Divisor latch MBS
+		sw t0, 28(s0)		# Address 0X1001101C DLH
+	
+		lui t0, 0x4		# Power para Iniciar Transmicion 
+		sw t0, 44(s0)		# Address 0x1001102C PWREMU_MGMT
+	
+		sw a0, 40(s0)		# Address 0x10011028 THR write register
 
-	beq t2, zero, LECTURA_UART	# Espera Dato para inciar Escritura
-
-	sw a0, 40(s0)		# 0x10011028 Escribir datos en Uart
-	addi t3, zero, 1	# Inicializar Bandera de Transmicion de datos
-	sw t3, 44(s0)		# 0x1001102C Inicio Uart
+		lw t2, 16(s0)		# Address 0x10011010 Leer LSR
+		andi t2, t2, 1		# Enmascarar Para lectura 
+		beq t2, zero, INICIO_UART	# Espera Dato para inciar Escritura
+		addi zero,zero,0 	# Nop - Evita Hazard estructural en Register File
 
 	jal  ra, EXIT	  	# Salida de Programa
+
 
 FACTORIAL:
 	slti t0, a2, 1    	# if n < 1 -> 1
@@ -48,8 +61,8 @@ LOOP:
 	addi sp, sp, 8 		# Restaurar Stack Pointer
 	addi zero,zero,0 	# Nop - Evita Hazard estructural en Register File
 	mul a0, a2, a0 		# n*Factorial(n-1)
-
-	sw a0, 36(s0) 		# Guardar valor Final en GPIO leds 
+	addi zero,zero,0 	# Nop - Evita Hazard estructural en Register File
+	sw a0, 36(s0) 		# address 0x10011024 Leds en GPIO
 	jalr ra 			# Retorno funcion 
 
 EXIT:

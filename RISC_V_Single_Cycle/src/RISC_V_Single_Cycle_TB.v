@@ -18,6 +18,7 @@ reg reset_tb=0;
 // Se agregar entrada y salida de GPIO
 reg [7:0] gpio_port_in_tb=0;
 wire [7:0] gpio_port_out_tb;
+wire uart_tx_tb;
   
   
   
@@ -27,7 +28,8 @@ DUV
 	.clk(clk_tb),
 	.reset(reset_tb),
 	.gpio_port_in(gpio_port_in_tb),
-	.gpio_port_out(gpio_port_out_tb)
+	.gpio_port_out(gpio_port_out_tb),
+	.uart_tx(uart_tx_tb)
 
 );
 

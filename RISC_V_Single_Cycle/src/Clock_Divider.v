@@ -11,7 +11,7 @@ module Clock_Divider
 	output reg clk_o  // Reloj de 1Hz
 );
 
-localparam MAX_COUNT = 25_000_000; // 50MHz / 2 = 25MHz ciclos para 1Hz
+localparam MAX_COUNT = 5_000_000; // 50MHz / 2 = 25MHz ciclos para 1Hz
 
 reg [32:0] counter;
 

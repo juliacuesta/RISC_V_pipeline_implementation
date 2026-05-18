@@ -46,6 +46,9 @@ localparam GPIO_IN_ADDR    = 32'h10011020; // Lectura switches SW0-SW7
 localparam GPIO_OUT_ADDR   = 32'h10011024; // Escritura LEDs
 localparam UART_TX_DATA    = 32'h10011028; // Escribir byte a transmitir (THR, offset 0x00)
 localparam UART_TX_START   = 32'h1001102C; // Escribir PWREMU_MGMT para iniciar TX (offset 0x30)
+localparam UART_BAUD_DLH	= 32'h1001101C; // Escribir Divisor latch DLH (offset 0x24)
+localparam UART_BAUD_DLL	= 32'h10011018; // Escribir Divisor latch DLL (offset 0x20)
+localparam UART_TX_CONTROL = 32'h10011014; // Escribir LCR (offset 0x0C)
 localparam UART_STATUS     = 32'h10011010; // Leer LSR (offset 0x14)
 
 // ---------------------------------------------------------------
@@ -69,6 +72,21 @@ always @(*) begin
 				// Escribir dato en THR (offset 0x00 del UART)
 				we_uart   = 1'b1;
 				addr_uart = 6'h00;
+			end
+			UART_BAUD_DLH: begin
+				// Escribir en DLH para configurar baud rate (offset 0x24)
+				we_uart   = 1'b1;
+				addr_uart = 6'h24;
+			end
+			UART_BAUD_DLL: begin
+				// Escribir en DLL para configurar baud rate (offset 0x20)
+				we_uart   = 1'b1;
+				addr_uart = 6'h20;
+			end
+			UART_TX_CONTROL: begin
+				// Escribir en LCR para configurar trama de bits (offset 0x0C)
+				we_uart   = 1'b1;
+				addr_uart = 6'h0C;
 			end
 			UART_TX_START: begin
 				// Escribir en PWREMU_MGMT para habilitar/iniciar TX (offset 0x30)

@@ -21,7 +21,7 @@ end
 
 always@(negedge reset,posedge clk) begin
 	if(reset == 0) begin
-		gpio_port_out <= 5'b0;      // Apagar todos los LEDs en reset
+		gpio_port_out <= 8'b0;      // Apagar todos los LEDs en reset
 	end else begin
 		if(we)begin
 			gpio_port_out <= data_in; // Escribir dato en LEDs
